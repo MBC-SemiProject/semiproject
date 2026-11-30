@@ -3,7 +3,7 @@ import React, { useState } from 'react';
 export default function SignupPage({ switchToLogin, showToast }) {
   const [formData, setFormData] = useState({
     employee_number: '', email: '', password: '', name: '',
-    department: '물류관리팀', role: 'STAFF', phone: '',
+    department: '물류관리팀', role: '사원', phone: '',
     birth_date: '1996-05-15', gender: 'M', address: ''
   });
 
@@ -68,20 +68,25 @@ export default function SignupPage({ switchToLogin, showToast }) {
               </div>
               <div>
                 <label className="form-label">주소 *</label>
-                <input type="add" name="address" required placeholder="서울특별시 종로구" onChange={handleChange} className="form-input" />
+                <input type="text" name="address" required placeholder="서울특별시 종로구" onChange={handleChange} className="form-input" />
               </div>
-              <div className="form-group">
+            </div>
+
+            <div className="form-grid-2 form-group">
+              <div>
                 <label className="form-label">생년월일 *</label>
                 <input type="date" name="birth_date" required value={formData.birth_date} onChange={handleChange} className="form-input" />
               </div>
               <div>
                 <label className="form-label">성별 *</label>
-                <select name="gender" onChange={handleChange} className="form-input">
+                <select name="gender" value={formData.gender} onChange={handleChange} className="form-input">
                   <option value="M">남자</option>
                   <option value="F">여자</option>
                 </select>
               </div>
+            </div>
 
+            <div className="form-grid-2 form-group">
               <div>
                 <label className="form-label">소속 부서 *</label>
                 <select name="department" onChange={handleChange} className="form-input">
