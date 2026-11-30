@@ -6,6 +6,7 @@ from fastapi import FastAPI, HTTPException
 from models.forecast.forecast import router as forecast_router
 from models.auth.auth import router as auth_router
 from Categori_Visual.Category_top_items import router as category_router
+from jin.jin_stock import router as jin_stock_router
 
 app = FastAPI()
 
@@ -20,6 +21,7 @@ app.add_middleware(
 app.include_router(forecast_router)
 app.include_router(auth_router)
 app.include_router(category_router)
+app.include_router(jin_stock_router)
 
 if __name__ == "__main__":
     uvicorn.run(

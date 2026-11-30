@@ -3,6 +3,8 @@ import Sidebar from './components/Sidebar';
 import LoginPage from './auth/LoginPage';
 import SignupPage from './auth/SignupPage';
 import CategoryTopItemsSection from '../Categori_Visual/CategoryTopItemsSection';
+import DemandForecasting from './Demand_Forecasting/Demand_Forecasting';
+import JinStockList from './jin/JinStockList';
 import './App.css';
 
 function App() {
@@ -53,9 +55,7 @@ function App() {
       />
       <div className="main-content">
         <header className="top-header">
-          <h2 style={{ fontSize: '1.1rem', fontWeight: 700, textTransform: 'capitalize' }}>
-            {activeTab} 모듈 뷰
-          </h2>
+          <h2 style={{ fontSize: '1.1rem', fontWeight: 700, textTransform: 'capitalize' }}>{activeTab} 모듈 뷰</h2>
           <span
             style={{
               fontSize: '0.75rem',
@@ -71,10 +71,10 @@ function App() {
         </header>
 
         <main style={{ padding: '1.5rem', maxWidth: '1200px', width: '100%', margin: '0 auto' }}>
-          {activeTab === 'dashboard' && <div>대시보드 컴포넌트 영역</div>}
+          {activeTab === 'dashboard' && <JinStockList />}
           {activeTab === 'forecasting' && (
             <div className="space-y-6">
-              <div>AI 예측 및 시뮬레이터 컴포넌트 영역</div>
+              <DemandForecasting />
               <CategoryTopItemsSection />
             </div>
           )}
