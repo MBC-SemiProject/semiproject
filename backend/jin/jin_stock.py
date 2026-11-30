@@ -36,7 +36,6 @@ engine = create_engine(
     )
 )
 
-
 def get_db():
     with Session(engine) as session:
         yield session
