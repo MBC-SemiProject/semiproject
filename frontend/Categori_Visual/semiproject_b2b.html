@@ -657,10 +657,10 @@
                 <p class="text-xs text-slate-400">5개 카테고리 중 하나를 선택하면 해당 카테고리의 상위 10개 품목이 표시됩니다.</p>
               </div>
               <div class="flex flex-wrap items-center gap-2">
-                <button id="metric-btn-avg_daily_demand" type="button" onclick="changeTeamCategoryMetric('avg_daily_demand')" class="px-2.5 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-xs text-slate-200 border border-slate-700 transition-all active:scale-95 cursor-pointer">일평균 수요높은순</button>
-                <button id="metric-btn-avg_std_dev" type="button" onclick="changeTeamCategoryMetric('avg_std_dev')" class="px-2.5 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-xs text-slate-200 border border-slate-700 transition-all active:scale-95 cursor-pointer">표준편차높은순</button>
-                <button id="metric-btn-avg_forecast_7d" type="button" onclick="changeTeamCategoryMetric('avg_forecast_7d')" class="px-2.5 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-xs text-slate-200 border border-slate-700 transition-all active:scale-95 cursor-pointer">7일 예측수요높은순</button>
-              </div>
+              <button id="metric-btn-avg_std_dev" type="button" onclick="changeTeamCategoryMetric('avg_std_dev')" class="px-2.5 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-xs text-slate-200 border border-slate-700 transition-all active:scale-95 cursor-pointer">수요 표준편차 높은순</button>
+              <button id="metric-btn-avg_daily_demand" type="button" onclick="changeTeamCategoryMetric('avg_daily_demand')" class="px-2.5 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-xs text-slate-200 border border-slate-700 transition-all active:scale-95 cursor-pointer">일평균 수요 높은순</button>
+              <button id="metric-btn-avg_forecast_7d" type="button" onclick="changeTeamCategoryMetric('avg_forecast_7d')" class="px-2.5 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-xs text-slate-200 border border-slate-700 transition-all active:scale-95 cursor-pointer">7일 예측 수요 높은순</button>
+            </div>
             </div>
 
             <!-- 5개 카테고리 선택 셀렉트 박스 -->
@@ -674,8 +674,8 @@
                   onchange="resetAndLoadTeamCategory(this.value)"
                   class="bg-slate-900 border border-slate-700 rounded-xl px-4 py-2 text-sm font-semibold text-white focus:outline-none focus:border-emerald-500"
                 >
-                  <option value="Electronics">Electronics</option>
-                  <option value="Pharma" selected>Pharma</option>
+                  <option value="Electronics" selected>Electronics</option>
+                  <option value="Pharma">Pharma</option>
                   <option value="Automotive">Automotive</option>
                   <option value="Groceries">Groceries</option>
                   <option value="Apparel">Apparel</option>
@@ -696,9 +696,9 @@
                     <tr class="bg-slate-900 border-b border-slate-800 text-[11px] uppercase text-slate-400">
                       <th class="py-2.5 px-4">품목 ID</th>
                       <th class="py-2.5 px-4">카테고리</th>
-                      <th class="py-2.5 px-4 text-right">일평균 수요</th>
                       <th class="py-2.5 px-4 text-right">수요 표준편차</th>
-                      <th class="py-2.5 px-4 text-right">7일 예측수요</th>
+                      <th class="py-2.5 px-4 text-right">일평균 수요</th>
+                      <th class="py-2.5 px-4 text-right">7일 예측 수요</th>
                     </tr>
                   </thead>
                   <tbody id="team-top-items-tbody" class="divide-y divide-slate-800/70">
@@ -786,13 +786,13 @@
                   </div>
                   <div>
                     <label class="block text-xs font-medium text-slate-400 mb-1">카테고리 (category) *</label>
-                    <select id="new-item-cat" class="w-full bg-slate-950 border border-slate-800 rounded-xl px-3.5 py-2 text-sm text-white focus:outline-none focus:border-emerald-500">
-                      <option value="Electronics">Electronics</option>
-                      <option value="Pharma">Pharma</option>
-                      <option value="Automotive">Automotive</option>
-                      <option value="Groceries">Groceries</option>
-                      <option value="Apparel">Apparel</option>
-                    </select>
+                    <select id="team-category-select" onchange="resetAndLoadTeamCategory(this.value)" ...>
+                    <option value="Electronics" selected>Electronics</option>
+                    <option value="Pharma">Pharma</option>
+                    <option value="Automotive">Automotive</option>
+                    <option value="Groceries">Groceries</option>
+                    <option value="Apparel">Apparel</option>
+                  </select>
                   </div>
                   <div>
                     <label class="block text-xs font-medium text-slate-400 mb-1">창고 구역 (zone) *</label>
@@ -1645,7 +1645,7 @@
 
     // null이면 아무 버튼도 누르지 않은 디폴트 상태(초록색 표시 없음, 기본 품목 -> -01 ~ -09 순)
     let teamCurrentMetric = null;
-    let teamSelectedCategory = "Pharma";
+    let teamSelectedCategory = "Electronics";
 
     function syncTeamCategorySelect(categories = TEAM_CATEGORIES) {
       const selectEl = document.getElementById("team-category-select");
@@ -1738,7 +1738,7 @@
     }
 
     async function loadTeamTopItemsByCategory(category, metric = null, limit = 10) {
-      teamSelectedCategory = category || teamSelectedCategory || "Pharma";
+      teamSelectedCategory = category || teamSelectedCategory || "Electronics";
       teamCurrentMetric = metric;
       updateTeamCategoryMetricButtons(teamCurrentMetric);
 
@@ -1752,9 +1752,9 @@
       if (!tbody) return;
 
       const metricLabelMap = {
-        avg_daily_demand: "일평균 수요높은순",
-        avg_std_dev: "표준편차높은순",
-        avg_forecast_7d: "7일 예측수요높은순"
+        avg_std_dev: "수요 표준편차 높은순",
+        avg_daily_demand: "일평균 수요 높은순",
+        avg_forecast_7d: "7일 예측 수요 높은순"
       };
 
       if (titleEl) {
@@ -1788,8 +1788,8 @@
           <tr class="hover:bg-slate-800/40">
             <td class="py-2.5 px-4 font-semibold text-white">${item.item_id}</td>
             <td class="py-2.5 px-4 text-slate-300">${item.category}</td>
-            <td class="py-2.5 px-4 text-right text-slate-200">${Number(item.avg_daily_demand ?? item.daily_demand ?? 0).toFixed(2)}</td>
             <td class="py-2.5 px-4 text-right text-amber-400">${Number(item.avg_std_dev ?? item.demand_std_dev ?? 0).toFixed(2)}</td>
+            <td class="py-2.5 px-4 text-right text-slate-200">${Number(item.avg_daily_demand ?? item.daily_demand ?? 0).toFixed(2)}</td>
             <td class="py-2.5 px-4 text-right font-bold text-emerald-400">${Number(item.avg_forecast_7d ?? item.forecasted_demand_next_7d ?? 0).toFixed(2)}</td>
           </tr>
         `).join("");
@@ -1798,8 +1798,8 @@
           <tr class="hover:bg-slate-800/40">
             <td class="py-2.5 px-4 font-semibold text-white">${item.item_id}</td>
             <td class="py-2.5 px-4 text-slate-300">${item.category}</td>
-            <td class="py-2.5 px-4 text-right text-slate-200">${Number(item.daily_demand ?? 0).toFixed(2)}</td>
             <td class="py-2.5 px-4 text-right text-amber-400">${Number(item.demand_std_dev ?? 0).toFixed(2)}</td>
+            <td class="py-2.5 px-4 text-right text-slate-200">${Number(item.daily_demand ?? 0).toFixed(2)}</td>
             <td class="py-2.5 px-4 text-right font-bold text-emerald-400">${Number(item.forecasted_demand_next_7d ?? 0).toFixed(2)}</td>
           </tr>
         `).join("");

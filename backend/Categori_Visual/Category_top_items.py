@@ -1,15 +1,10 @@
-import os
-from pathlib import Path
 from typing import Literal, Optional
 
 from fastapi import APIRouter, HTTPException, Query
-from sqlalchemy import create_engine, text
+from sqlalchemy import text
+from db import engine
 
 router = APIRouter(prefix="/api/category", tags=["Category Top Items"])
-
-DEFAULT_SQLITE_PATH = Path(__file__).resolve().parent.parent / "semiproject.db"
-DATABASE_URL = os.getenv("DATABASE_URL", f"sqlite:///{DEFAULT_SQLITE_PATH}")
-engine = create_engine(DATABASE_URL)
 
 TopItemMetric = Literal["avg_daily_demand", "avg_std_dev", "avg_forecast_7d"]
 

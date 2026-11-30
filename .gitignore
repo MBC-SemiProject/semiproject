@@ -23,8 +23,25 @@ dist-ssr
 *.sln
 *.sw?
 
-# Python cache files
+# Python cache files & Virtual Environments
 __pycache__/
 *.pyc
 *.pyo
 *.pyd
+.venv/
+venv/
+ENV/
+.pytest_cache/
+
+# Environment Variables & Secrets
+.env
+.env.*
+
+# Package Managers & Lock files
+package.json
+package-lock.json
+yarn.lock
+pnpm-lock.yaml
+
+# OS specific
+Thumbs.db
