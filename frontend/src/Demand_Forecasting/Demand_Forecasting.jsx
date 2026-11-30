@@ -6,6 +6,7 @@ import {
   ShoppingCart,
   SlidersHorizontal,
 } from "lucide-react";
+import "../css/Demand_Forecasting.css";
 
 const API_BASE_URL = "http://127.0.0.1:8000";
 
@@ -153,7 +154,9 @@ const roundStep = (v, step) => {
 const calcOrderQtyFromValues = (stock, forecast7d, safetyStock) =>
   Math.max(
     0,
-    Math.round((Number(forecast7d) || 0) + (Number(safetyStock) || 0) - (Number(stock) || 0))
+    Math.round(
+      (Number(forecast7d) || 0) + (Number(safetyStock) || 0) - (Number(stock) || 0)
+    )
   );
 
 const computePriorityOrderQty = (item) => {
@@ -183,551 +186,6 @@ const RANKED_FALLBACK_ITEMS = [...FALLBACK_RAW_ITEMS]
     ...item,
     priorityRank: idx + 1,
   }));
-
-const styles = {
-  wrapper: {
-    display: "flex",
-    flexDirection: "column",
-    gap: "18px",
-    color: "#f1f5f9",
-    textAlign: "left",
-  },
-  topPanel: {
-    backgroundColor: "#09111e",
-    border: "1px solid #17253b",
-    borderRadius: "14px",
-    padding: "20px 24px",
-    display: "flex",
-    flexDirection: "column",
-    gap: "16px",
-  },
-  topHeaderRow: {
-    display: "flex",
-    flexWrap: "wrap",
-    alignItems: "center",
-    justifyContent: "space-between",
-    gap: "14px",
-  },
-  eyebrow: {
-    fontSize: "11px",
-    fontWeight: 700,
-    letterSpacing: "0.08em",
-    color: "#38bdf8",
-  },
-  mainTitle: {
-    margin: "4px 0 0",
-    fontSize: "22px",
-    fontWeight: 700,
-    color: "#ffffff",
-  },
-  rightControls: {
-    display: "flex",
-    alignItems: "center",
-    gap: "8px",
-    flexWrap: "wrap",
-  },
-  controlLabel: {
-    fontSize: "12px",
-    color: "#94a3b8",
-  },
-  selectBox: {
-    backgroundColor: "#0f172a",
-    color: "#f8fafc",
-    border: "1px solid #293b55",
-    borderRadius: "8px",
-    padding: "9px 12px",
-    fontSize: "13px",
-    fontWeight: 600,
-    cursor: "pointer",
-  },
-  top10ToggleBtn: (active) => ({
-    backgroundColor: active ? "rgba(16, 185, 129, 0.18)" : "#0f192b",
-    color: active ? "#34d399" : "#cbd5e1",
-    border: active ? "1px solid rgba(52, 211, 153, 0.55)" : "1px solid #293b55",
-    borderRadius: "8px",
-    padding: "9px 12px",
-    fontSize: "12px",
-    fontWeight: 700,
-    cursor: "pointer",
-  }),
-  baseApplyBtn: {
-    backgroundColor: "#0f192b",
-    color: "#e2e8f0",
-    border: "1px solid #293b55",
-    borderRadius: "8px",
-    padding: "9px 12px",
-    fontSize: "12px",
-    fontWeight: 700,
-    cursor: "pointer",
-  },
-  heroBanner: {
-    background:
-      "linear-gradient(90deg, rgba(16, 185, 129, 0.14) 0%, rgba(15, 23, 42, 0.9) 65%)",
-    border: "1px solid rgba(16, 185, 129, 0.35)",
-    borderRadius: "12px",
-    padding: "16px 20px",
-    display: "flex",
-    flexDirection: "column",
-    gap: "12px",
-  },
-  heroTopRow: {
-    display: "flex",
-    flexWrap: "wrap",
-    alignItems: "center",
-    justifyContent: "space-between",
-    gap: "14px",
-  },
-  heroLeft: {
-    display: "flex",
-    alignItems: "center",
-    gap: "14px",
-  },
-  chipIconBox: {
-    width: "44px",
-    height: "44px",
-    borderRadius: "10px",
-    backgroundColor: "rgba(16, 185, 129, 0.16)",
-    border: "1px solid rgba(16, 185, 129, 0.35)",
-    display: "flex",
-    alignItems: "center",
-    justifyContent: "center",
-    color: "#34d399",
-    flexShrink: 0,
-  },
-  heroTagLine: {
-    display: "flex",
-    alignItems: "center",
-    gap: "8px",
-    fontSize: "12px",
-    fontWeight: 600,
-    color: "#6ee7b7",
-    flexWrap: "wrap",
-  },
-  riskBadgeDanger: {
-    backgroundColor: "rgba(239, 68, 68, 0.2)",
-    color: "#f87171",
-    border: "1px solid rgba(239, 68, 68, 0.45)",
-    borderRadius: "6px",
-    padding: "1px 7px",
-    fontSize: "11px",
-    fontWeight: 700,
-  },
-  riskBadgeCaution: {
-    backgroundColor: "rgba(245, 158, 11, 0.2)",
-    color: "#fbbf24",
-    border: "1px solid rgba(245, 158, 11, 0.45)",
-    borderRadius: "6px",
-    padding: "1px 7px",
-    fontSize: "11px",
-    fontWeight: 700,
-  },
-  riskBadgeSafe: {
-    backgroundColor: "rgba(16, 185, 129, 0.2)",
-    color: "#34d399",
-    border: "1px solid rgba(16, 185, 129, 0.45)",
-    borderRadius: "6px",
-    padding: "1px 7px",
-    fontSize: "11px",
-    fontWeight: 700,
-  },
-  heroHeadline: {
-    margin: "4px 0 0",
-    fontSize: "23px",
-    fontWeight: 800,
-    color: "#ffffff",
-  },
-  heroMetricGrid: {
-    display: "grid",
-    gridTemplateColumns: "repeat(4, minmax(106px, 1fr))",
-    gap: "8px",
-    flex: "1 1 420px",
-    maxWidth: "620px",
-  },
-  heroMetricCard: {
-    backgroundColor: "rgba(2, 6, 23, 0.65)",
-    border: "1px solid rgba(148, 163, 184, 0.18)",
-    borderRadius: "8px",
-    padding: "8px 11px",
-  },
-  heroMetricLabel: {
-    fontSize: "11px",
-    color: "#94a3b8",
-  },
-  heroMetricValue: {
-    fontSize: "14px",
-    fontWeight: 700,
-    color: "#f8fafc",
-    marginTop: "2px",
-  },
-  heroWarningBar: {
-    backgroundColor: "rgba(2, 6, 23, 0.55)",
-    border: "1px solid rgba(148, 163, 184, 0.16)",
-    borderRadius: "8px",
-    padding: "9px 14px",
-    fontSize: "12px",
-    color: "#e2e8f0",
-  },
-  middleGrid: {
-    display: "grid",
-    gridTemplateColumns: "repeat(auto-fit, minmax(380px, 1fr))",
-    gap: "18px",
-    alignItems: "stretch",
-  },
-  leftPanel: {
-    backgroundColor: "#09111e",
-    border: "1px solid #17253b",
-    borderRadius: "14px",
-    padding: "20px",
-    display: "flex",
-    flexDirection: "column",
-    gap: "14px",
-  },
-  panelHeader: {
-    display: "flex",
-    flexWrap: "wrap",
-    alignItems: "center",
-    justifyContent: "space-between",
-    gap: "8px",
-  },
-  panelTitle: {
-    display: "flex",
-    alignItems: "center",
-    gap: "8px",
-    margin: 0,
-    fontSize: "16px",
-    fontWeight: 700,
-    color: "#ffffff",
-  },
-  presetBtnGroup: {
-    display: "flex",
-    alignItems: "center",
-    gap: "6px",
-    flexWrap: "wrap",
-  },
-  btnDanger: {
-    backgroundColor: "rgba(127, 29, 29, 0.45)",
-    color: "#fca5a5",
-    border: "1px solid rgba(248, 113, 113, 0.4)",
-    borderRadius: "6px",
-    padding: "5px 9px",
-    fontSize: "11px",
-    fontWeight: 700,
-    cursor: "pointer",
-  },
-  btnCaution: {
-    backgroundColor: "rgba(120, 53, 15, 0.45)",
-    color: "#fcd34d",
-    border: "1px solid rgba(251, 191, 36, 0.4)",
-    borderRadius: "6px",
-    padding: "5px 9px",
-    fontSize: "11px",
-    fontWeight: 700,
-    cursor: "pointer",
-  },
-  btnOptimal: {
-    backgroundColor: "rgba(6, 78, 59, 0.55)",
-    color: "#6ee7b7",
-    border: "1px solid rgba(52, 211, 153, 0.4)",
-    borderRadius: "6px",
-    padding: "5px 9px",
-    fontSize: "11px",
-    fontWeight: 700,
-    cursor: "pointer",
-  },
-  btnReset: {
-    backgroundColor: "#1e293b",
-    color: "#cbd5e1",
-    border: "1px solid #334155",
-    borderRadius: "6px",
-    padding: "5px 9px",
-    fontSize: "11px",
-    fontWeight: 700,
-    cursor: "pointer",
-    display: "inline-flex",
-    alignItems: "center",
-    gap: "4px",
-  },
-  fiveInputGrid: {
-    display: "grid",
-    gridTemplateColumns: "repeat(5, minmax(0, 1fr))",
-    gap: "8px",
-  },
-  miniInputLabel: {
-    display: "block",
-    fontSize: "11px",
-    color: "#94a3b8",
-    marginBottom: "6px",
-    whiteSpace: "nowrap",
-    overflow: "hidden",
-    textOverflow: "ellipsis",
-  },
-  miniInput: {
-    width: "100%",
-    boxSizing: "border-box",
-    padding: "8px 8px",
-    borderRadius: "8px",
-    border: "1px solid #263852",
-    backgroundColor: "#0f192b",
-    color: "#f8fafc",
-    fontSize: "13px",
-    fontWeight: 700,
-  },
-  miniInputHighlight: {
-    width: "100%",
-    boxSizing: "border-box",
-    padding: "8px 8px",
-    borderRadius: "8px",
-    border: "1px solid #34d399",
-    backgroundColor: "#0b1d26",
-    color: "#34d399",
-    fontSize: "13px",
-    fontWeight: 700,
-  },
-  miniInputBlue: {
-    width: "100%",
-    boxSizing: "border-box",
-    padding: "8px 8px",
-    borderRadius: "8px",
-    border: "1px solid #3b82f6",
-    backgroundColor: "#0c182e",
-    color: "#60a5fa",
-    fontSize: "13px",
-    fontWeight: 700,
-  },
-  sliderCard: {
-    backgroundColor: "#0f192b",
-    border: "1px solid #1e2f4a",
-    borderRadius: "12px",
-    padding: "15px 16px",
-  },
-  sliderTopRow: {
-    display: "flex",
-    alignItems: "center",
-    justifyContent: "space-between",
-    marginBottom: "10px",
-  },
-  sliderLabel: {
-    fontSize: "14px",
-    fontWeight: 700,
-    color: "#f8fafc",
-  },
-  badgeGreen: {
-    backgroundColor: "rgba(16, 185, 129, 0.16)",
-    color: "#34d399",
-    border: "1px solid rgba(16, 185, 129, 0.35)",
-    borderRadius: "6px",
-    padding: "3px 9px",
-    fontSize: "12px",
-    fontWeight: 700,
-  },
-  badgeBlue: {
-    backgroundColor: "rgba(59, 130, 246, 0.18)",
-    color: "#60a5fa",
-    border: "1px solid rgba(59, 130, 246, 0.38)",
-    borderRadius: "6px",
-    padding: "3px 9px",
-    fontSize: "12px",
-    fontWeight: 700,
-  },
-  rangeInput: {
-    width: "100%",
-    accentColor: "#10b981",
-    cursor: "pointer",
-  },
-  sliderTicks: {
-    display: "flex",
-    justifyContent: "space-between",
-    marginTop: "6px",
-    fontSize: "11px",
-    color: "#64748b",
-  },
-  rightColumn: {
-    display: "flex",
-    flexDirection: "column",
-    gap: "18px",
-  },
-  orderCard: {
-    background: "linear-gradient(135deg, #059669 0%, #047857 100%)",
-    border: "1px solid rgba(52, 211, 153, 0.45)",
-    borderRadius: "14px",
-    padding: "20px",
-    display: "flex",
-    flexDirection: "column",
-    gap: "10px",
-  },
-  orderHeaderRow: {
-    display: "flex",
-    alignItems: "center",
-    justifyContent: "space-between",
-    gap: "8px",
-    flexWrap: "wrap",
-  },
-  orderTag: {
-    alignSelf: "flex-start",
-    backgroundColor: "rgba(2, 6, 23, 0.25)",
-    color: "#ecfdf5",
-    fontSize: "11px",
-    fontWeight: 700,
-    letterSpacing: "0.06em",
-    padding: "4px 10px",
-    borderRadius: "6px",
-  },
-  deltaBadge: (tone) => ({
-    backgroundColor: "rgba(2, 6, 23, 0.35)",
-    color:
-      tone === "up"
-        ? "#fde68a"
-        : tone === "down"
-        ? "#a7f3d0"
-        : "#e2e8f0",
-    border: "1px solid rgba(255, 255, 255, 0.22)",
-    borderRadius: "6px",
-    padding: "3px 9px",
-    fontSize: "11px",
-    fontWeight: 700,
-  }),
-  orderTitle: {
-    fontSize: "14px",
-    fontWeight: 600,
-    color: "#d1fae5",
-  },
-  orderQtyRow: {
-    display: "flex",
-    alignItems: "baseline",
-    gap: "6px",
-  },
-  orderQtyNum: {
-    fontSize: "38px",
-    fontWeight: 800,
-    color: "#ffffff",
-    lineHeight: 1.05,
-  },
-  orderQtyUnit: {
-    fontSize: "16px",
-    fontWeight: 600,
-    color: "#d1fae5",
-  },
-  orderCostText: {
-    fontSize: "13px",
-    color: "#a7f3d0",
-  },
-  orderBtn: {
-    marginTop: "4px",
-    width: "100%",
-    backgroundColor: "#09111e",
-    color: "#ffffff",
-    border: "1px solid rgba(255, 255, 255, 0.12)",
-    borderRadius: "10px",
-    padding: "12px 16px",
-    fontSize: "14px",
-    fontWeight: 700,
-    display: "flex",
-    alignItems: "center",
-    justifyContent: "center",
-    gap: "8px",
-    cursor: "pointer",
-  },
-  chartCard: {
-    backgroundColor: "#09111e",
-    border: "1px solid #17253b",
-    borderRadius: "14px",
-    padding: "16px 20px",
-    display: "flex",
-    flexDirection: "column",
-  },
-  cardHeaderRow: {
-    display: "flex",
-    flexWrap: "wrap",
-    alignItems: "center",
-    justifyContent: "space-between",
-    gap: "8px",
-    marginBottom: "12px",
-  },
-  cardTitle: {
-    margin: 0,
-    fontSize: "15px",
-    fontWeight: 700,
-    color: "#f1f5f9",
-  },
-  cardSubNote: {
-    fontSize: "12px",
-    color: "#94a3b8",
-  },
-  chartCanvasWrap: {
-    position: "relative",
-    height: "220px",
-    width: "100%",
-  },
-  lineChartCanvasWrap: {
-    position: "relative",
-    height: "210px",
-    width: "100%",
-  },
-  fullTableCard: {
-    backgroundColor: "#09111e",
-    border: "1px solid #17253b",
-    borderRadius: "14px",
-    padding: "18px 22px",
-    display: "flex",
-    flexDirection: "column",
-    gap: "14px",
-  },
-  tableScrollWrap: {
-    overflowX: "auto",
-    border: "1px solid #17253b",
-    borderRadius: "10px",
-  },
-  trendTable: {
-    width: "100%",
-    borderCollapse: "collapse",
-    fontSize: "13px",
-  },
-  th: {
-    backgroundColor: "#0f192b",
-    color: "#94a3b8",
-    fontWeight: 700,
-    padding: "10px 14px",
-    textAlign: "left",
-    borderBottom: "1px solid #1e2f4a",
-    whiteSpace: "nowrap",
-  },
-  td: {
-    padding: "9px 14px",
-    borderBottom: "1px solid rgba(30, 47, 74, 0.55)",
-    color: "#e2e8f0",
-    whiteSpace: "nowrap",
-  },
-  pillDanger: {
-    display: "inline-block",
-    backgroundColor: "rgba(239, 68, 68, 0.18)",
-    color: "#f87171",
-    border: "1px solid rgba(239, 68, 68, 0.4)",
-    borderRadius: "5px",
-    padding: "2px 8px",
-    fontSize: "11px",
-    fontWeight: 700,
-  },
-  pillCaution: {
-    display: "inline-block",
-    backgroundColor: "rgba(245, 158, 11, 0.18)",
-    color: "#fbbf24",
-    border: "1px solid rgba(245, 158, 11, 0.4)",
-    borderRadius: "5px",
-    padding: "2px 8px",
-    fontSize: "11px",
-    fontWeight: 700,
-  },
-  pillSafe: {
-    display: "inline-block",
-    backgroundColor: "rgba(16, 185, 129, 0.18)",
-    color: "#34d399",
-    border: "1px solid rgba(16, 185, 129, 0.4)",
-    borderRadius: "5px",
-    padding: "2px 8px",
-    fontSize: "11px",
-    fontWeight: 700,
-  },
-};
 
 export default function DemandForecasting() {
   const [categories, setCategories] = useState([
@@ -851,7 +309,9 @@ export default function DemandForecasting() {
         const val = Number(data.forecasted_demand_next_7d);
         if (!Number.isNaN(val) && val > 0) {
           resolvedBase7d = val;
-          const nextAdj7d = Number((resolvedBase7d * (1 + adjPctVal / 100)).toFixed(2));
+          const nextAdj7d = Number(
+            (resolvedBase7d * (1 + adjPctVal / 100)).toFixed(2)
+          );
           const nextSafeStock = Number((stdVal * sfVal).toFixed(2));
           setBaseForecast7d(resolvedBase7d);
           setForecastInput7d(nextAdj7d);
@@ -877,12 +337,16 @@ export default function DemandForecasting() {
       }
 
       try {
-        const res = await fetch(`${API_BASE_URL}/api/items?${params.toString()}`);
+        const res = await fetch(
+          `${API_BASE_URL}/api/items?${params.toString()}`
+        );
         if (!res.ok) throw new Error("DB items fetch failed");
         const data = await res.json();
         if (!active) return;
 
-        const dbCategories = Array.isArray(data.categories) ? data.categories : [];
+        const dbCategories = Array.isArray(data.categories)
+          ? data.categories
+          : [];
         const dbItems = Array.isArray(data.items)
           ? data.items.map((item, idx) => ({
               ...item,
@@ -905,7 +369,9 @@ export default function DemandForecasting() {
         const filtered =
           selectedCategory === "ALL"
             ? RANKED_FALLBACK_ITEMS
-            : RANKED_FALLBACK_ITEMS.filter((item) => item.category === selectedCategory);
+            : RANKED_FALLBACK_ITEMS.filter(
+                (item) => item.category === selectedCategory
+              );
         const sliced = top10Only ? filtered.slice(0, 10) : filtered;
         setVisibleItems(sliced);
         if (sliced.length > 0) {
@@ -962,7 +428,9 @@ export default function DemandForecasting() {
   const handleAdjustmentSlider = (e) => {
     const nextAdj = clamp(roundStep(Number(e.target.value), 1), -20, 50);
     setAdjustmentPct(nextAdj);
-    setForecastInput7d(Number((baseForecast7d * (1 + nextAdj / 100)).toFixed(2)));
+    setForecastInput7d(
+      Number((baseForecast7d * (1 + nextAdj / 100)).toFixed(2))
+    );
   };
 
   const handleSafetySlider = (e) => {
@@ -1002,14 +470,20 @@ export default function DemandForecasting() {
   const handleWheelStock = (e) => {
     e.preventDefault();
     const delta = e.deltaY < 0 ? 5 : -5;
-    setStockLevel((prev) => clamp(Math.round((Number(prev) || 0) + delta), 0, 99999));
+    setStockLevel((prev) =>
+      clamp(Math.round((Number(prev) || 0) + delta), 0, 99999)
+    );
   };
 
   const handleWheelForecast = (e) => {
     e.preventDefault();
     const delta = e.deltaY < 0 ? 5 : -5;
     const fixedVal = Number(
-      clamp(roundStep((Number(forecastInput7d) || 0) + delta, 0.01), 0, 99999).toFixed(2)
+      clamp(
+        roundStep((Number(forecastInput7d) || 0) + delta, 0.01),
+        0,
+        99999
+      ).toFixed(2)
     );
     setForecastInput7d(fixedVal);
     const denom = 1 + adjustmentPct / 100;
@@ -1031,14 +505,20 @@ export default function DemandForecasting() {
   const handleWheelLead = (e) => {
     e.preventDefault();
     const delta = e.deltaY < 0 ? 1 : -1;
-    setLeadTimeDays((prev) => clamp(Math.round((Number(prev) || 1) + delta), 1, 90));
+    setLeadTimeDays((prev) =>
+      clamp(Math.round((Number(prev) || 1) + delta), 1, 90)
+    );
   };
 
   const handleWheelSafetyStock = (e) => {
     e.preventDefault();
     const delta = e.deltaY < 0 ? 1 : -1;
     const nextSafe = Number(
-      clamp(roundStep((Number(safetyStockInput) || 0) + delta, 0.01), 0, 99999).toFixed(2)
+      clamp(
+        roundStep((Number(safetyStockInput) || 0) + delta, 0.01),
+        0,
+        99999
+      ).toFixed(2)
     );
     setSafetyStockInput(nextSafe);
     if ((Number(stdDev) || 0) > 0) {
@@ -1054,7 +534,9 @@ export default function DemandForecasting() {
     const delta = e.deltaY < 0 ? 1 : -1;
     const nextAdj = clamp(Math.round(adjustmentPct + delta), -20, 50);
     setAdjustmentPct(nextAdj);
-    setForecastInput7d(Number((baseForecast7d * (1 + nextAdj / 100)).toFixed(2)));
+    setForecastInput7d(
+      Number((baseForecast7d * (1 + nextAdj / 100)).toFixed(2))
+    );
   };
 
   const handleWheelSfSlider = (e) => {
@@ -1108,7 +590,9 @@ export default function DemandForecasting() {
       const dayLabel = `D+${day}`;
       const cumulativeUsed = Number((dailyAvg * day).toFixed(1));
       const projectedStock = Number((safeStock - dailyAvg * day).toFixed(1));
-      const bufferDiff = Number((projectedStock - calculatedSafetyStock).toFixed(1));
+      const bufferDiff = Number(
+        (projectedStock - calculatedSafetyStock).toFixed(1)
+      );
 
       let dayStatus = "적정";
       if (projectedStock <= 0) {
@@ -1156,7 +640,14 @@ export default function DemandForecasting() {
       statusLabel,
       dailyRows,
     };
-  }, [stockLevel, forecastInput7d, stdDev, leadTimeDays, safetyStockInput, unitPrice]);
+  }, [
+    stockLevel,
+    forecastInput7d,
+    stdDev,
+    leadTimeDays,
+    safetyStockInput,
+    unitPrice,
+  ]);
 
   useEffect(() => {
     const canvas = barCanvasRef.current;
@@ -1287,32 +778,32 @@ export default function DemandForecasting() {
 
   const formattedAdj = `${adjustmentPct >= 0 ? "+" : ""}${adjustmentPct}%`;
 
-  const badgeStyle =
+  const badgeClass =
     calc.statusLabel === "위험"
-      ? styles.riskBadgeDanger
+      ? "df-risk-badge df-risk-badge--danger"
       : calc.statusLabel === "주의"
-      ? styles.riskBadgeCaution
-      : styles.riskBadgeSafe;
+      ? "df-risk-badge df-risk-badge--caution"
+      : "df-risk-badge df-risk-badge--safe";
 
   return (
-    <div style={styles.wrapper}>
-      <section style={styles.topPanel}>
-        <div style={styles.topHeaderRow}>
+    <div className="df-wrapper">
+      <section className="df-top-panel">
+        <div className="df-top-header-row">
           <div>
-            <div style={styles.eyebrow}>
+            <div className="df-eyebrow">
               ML DEMAND FORECASTING ENGINE · {dbMessage}
             </div>
-            <h1 style={styles.mainTitle}>
+            <h1 className="df-main-title">
               품목별 AI 7일 수요 예측 및 발주량 시뮬레이터
             </h1>
           </div>
 
-          <div style={styles.rightControls}>
-            <span style={styles.controlLabel}>카테고리:</span>
+          <div className="df-right-controls">
+            <span className="df-control-label">카테고리:</span>
             <select
               value={selectedCategory}
               onChange={handleCategoryChange}
-              style={styles.selectBox}
+              className="df-select-box"
             >
               {categories.map((cat) => (
                 <option key={cat} value={cat}>
@@ -1324,16 +815,16 @@ export default function DemandForecasting() {
             <button
               type="button"
               onClick={handleToggleTop10}
-              style={styles.top10ToggleBtn(top10Only)}
+              className={`df-top10-btn ${top10Only ? "df-top10-btn--active" : ""}`}
             >
               {top10Only ? "발주량 상위 10개 적용중" : "전체 품목 표시중"}
             </button>
 
-            <span style={styles.controlLabel}>품목 선택:</span>
+            <span className="df-control-label">품목 선택:</span>
             <select
               value={selectedItem?.id || ""}
               onChange={handleSelectItem}
-              style={styles.selectBox}
+              className="df-select-box"
             >
               {visibleItems.length === 0 ? (
                 <option value="">표시할 품목 없음</option>
@@ -1350,57 +841,59 @@ export default function DemandForecasting() {
             <button
               type="button"
               onClick={() => applyItemDefaults(selectedItem)}
-              style={styles.baseApplyBtn}
+              className="df-base-apply-btn"
             >
               기본값 반영
             </button>
           </div>
         </div>
 
-        <div style={styles.heroBanner}>
-          <div style={styles.heroTopRow}>
-            <div style={styles.heroLeft}>
-              <div style={styles.chipIconBox}>
+        <div className="df-hero-banner">
+          <div className="df-hero-top-row">
+            <div className="df-hero-left">
+              <div className="df-chip-icon-box">
                 <Cpu size={22} />
               </div>
               <div>
-                <div style={styles.heroTagLine}>
+                <div className="df-hero-tag-line">
                   <span>
-                    {selectedItem?.id} · {selectedItem?.category} · {selectedItem?.zone}
+                    {selectedItem?.id} · {selectedItem?.category} ·{" "}
+                    {selectedItem?.zone}
                   </span>
-                  <span style={badgeStyle}>{calc.statusLabel}</span>
+                  <span className={badgeClass}>{calc.statusLabel}</span>
                 </div>
-                <div style={styles.heroHeadline}>
+                <div className="df-hero-headline">
                   조정 7일 예상 수요{" "}
-                  <span style={{ color: "#34d399" }}>
+                  <span className="df-hero-headline-accent">
                     {calc.adjustedForecast7d.toFixed(2)}개
                   </span>
                 </div>
               </div>
             </div>
 
-            <div style={styles.heroMetricGrid}>
-              <div style={styles.heroMetricCard}>
-                <div style={styles.heroMetricLabel}>7일 필요 재고</div>
-                <div style={styles.heroMetricValue}>
+            <div className="df-hero-metric-grid">
+              <div className="df-hero-metric-card">
+                <div className="df-hero-metric-label">7일 필요 재고</div>
+                <div className="df-hero-metric-value">
                   {calc.totalRequired7d.toFixed(2)}개
                 </div>
               </div>
 
-              <div style={styles.heroMetricCard}>
-                <div style={styles.heroMetricLabel}>안전재고</div>
-                <div style={{ ...styles.heroMetricValue, color: "#38bdf8" }}>
+              <div className="df-hero-metric-card">
+                <div className="df-hero-metric-label">안전재고</div>
+                <div className="df-hero-metric-value df-val--sky">
                   {calc.calculatedSafetyStock.toFixed(2)}개
                 </div>
               </div>
 
-              <div style={styles.heroMetricCard}>
-                <div style={styles.heroMetricLabel}>7일 재고 과부족</div>
+              <div className="df-hero-metric-card">
+                <div className="df-hero-metric-label">7일 재고 과부족</div>
                 <div
-                  style={{
-                    ...styles.heroMetricValue,
-                    color: calc.stockSurplusOrDeficit < 0 ? "#f87171" : "#34d399",
-                  }}
+                  className={`df-hero-metric-value ${
+                    calc.stockSurplusOrDeficit < 0
+                      ? "df-val--red"
+                      : "df-val--green"
+                  }`}
                 >
                   {calc.stockSurplusOrDeficit >= 0
                     ? `+${calc.stockSurplusOrDeficit.toFixed(2)}`
@@ -1409,78 +902,99 @@ export default function DemandForecasting() {
                 </div>
               </div>
 
-              <div style={styles.heroMetricCard}>
-                <div style={styles.heroMetricLabel}>일평균 소진</div>
-                <div style={styles.heroMetricValue}>{calc.dailyAvg}개/일</div>
+              <div className="df-hero-metric-card">
+                <div className="df-hero-metric-label">일평균 소진</div>
+                <div className="df-hero-metric-value">{calc.dailyAvg}개/일</div>
               </div>
 
-              <div style={styles.heroMetricCard}>
-                <div style={styles.heroMetricLabel}>주의 진입</div>
-                <div style={{ ...styles.heroMetricValue, color: "#fbbf24" }}>
+              <div className="df-hero-metric-card">
+                <div className="df-hero-metric-label">주의 진입</div>
+                <div className="df-hero-metric-value df-val--amber">
                   {calc.cautionDay}
                 </div>
               </div>
 
-              <div style={styles.heroMetricCard}>
-                <div style={styles.heroMetricLabel}>위험 진입</div>
-                <div style={{ ...styles.heroMetricValue, color: "#f87171" }}>
+              <div className="df-hero-metric-card">
+                <div className="df-hero-metric-label">위험 진입</div>
+                <div className="df-hero-metric-value df-val--red">
                   {calc.dangerDay}
                 </div>
               </div>
 
-              <div style={styles.heroMetricCard}>
-                <div style={styles.heroMetricLabel}>리드타임 ({calc.safeLead}일)</div>
-                <div style={{ ...styles.heroMetricValue, color: "#38bdf8" }}>
+              <div className="df-hero-metric-card">
+                <div className="df-hero-metric-label">
+                  리드타임 ({calc.safeLead}일)
+                </div>
+                <div className="df-hero-metric-value df-val--sky">
                   {calc.leadTimeDemand}개
+                </div>
+              </div>
+
+              <div className="df-hero-metric-card">
+                <div className="df-hero-metric-label">재발주점 (ROP)</div>
+                <div className="df-hero-metric-value df-val--purple">
+                  {Number(selectedItem?.reorder_point || 0).toLocaleString()}개
                 </div>
               </div>
             </div>
           </div>
 
-          <div style={styles.heroWarningBar}>
+          <div className="df-hero-warning-bar">
             {calc.safeStock < calc.adjustedForecast7d
-              ? `현재고(${calc.safeStock.toFixed(1)}개)가 조정 7일 예상 수요(${calc.adjustedForecast7d.toFixed(1)}개)보다 적어 7일 내 재고 부족 위험이 있습니다.`
+              ? `현재고(${calc.safeStock.toFixed(
+                  1
+                )}개)가 조정 7일 예상 수요(${calc.adjustedForecast7d.toFixed(
+                  1
+                )}개)보다 적어 7일 내 재고 부족 위험이 있습니다.`
               : calc.safeStock < calc.totalRequired7d
-              ? `현재고(${calc.safeStock.toFixed(1)}개)가 7일 필요 재고(${calc.totalRequired7d.toFixed(1)}개) 기준에 다소 못 미칩니다.`
-              : `현재고(${calc.safeStock.toFixed(1)}개)가 7일 필요 재고(${calc.totalRequired7d.toFixed(1)}개) 이상으로 안정적입니다.`}
+              ? `현재고(${calc.safeStock.toFixed(
+                  1
+                )}개)가 7일 필요 재고(${calc.totalRequired7d.toFixed(
+                  1
+                )}개) 기준에 다소 못 미칩니다.`
+              : `현재고(${calc.safeStock.toFixed(
+                  1
+                )}개)가 7일 필요 재고(${calc.totalRequired7d.toFixed(
+                  1
+                )}개) 이상으로 안정적입니다.`}
           </div>
         </div>
       </section>
 
-      <div style={styles.middleGrid}>
-        <section style={styles.leftPanel}>
-          <div style={styles.panelHeader}>
-            <h2 style={styles.panelTitle}>
+      <div className="df-middle-grid">
+        <section className="df-left-panel">
+          <div className="df-panel-header">
+            <h2 className="df-panel-title">
               <SlidersHorizontal size={17} color="#34d399" />
               입력 및 파라미터 조절
             </h2>
 
-            <div style={styles.presetBtnGroup}>
+            <div className="df-preset-btn-group">
               <button
                 type="button"
                 onClick={() => applyScenario("danger")}
-                style={styles.btnDanger}
+                className="df-btn-danger"
               >
                 위험 예시
               </button>
               <button
                 type="button"
                 onClick={() => applyScenario("caution")}
-                style={styles.btnCaution}
+                className="df-btn-caution"
               >
                 주의 예시
               </button>
               <button
                 type="button"
                 onClick={() => applyScenario("optimal")}
-                style={styles.btnOptimal}
+                className="df-btn-optimal"
               >
                 적정 예시
               </button>
               <button
                 type="button"
                 onClick={() => applyItemDefaults(selectedItem)}
-                style={styles.btnReset}
+                className="df-btn-reset"
               >
                 <RotateCcw size={12} />
                 초기화
@@ -1488,9 +1002,11 @@ export default function DemandForecasting() {
             </div>
           </div>
 
-          <div style={styles.fiveInputGrid}>
+          <div className="df-five-input-grid">
             <div onWheel={handleWheelStock}>
-              <label style={styles.miniInputLabel}>현재고 (stock_level)</label>
+              <label className="df-mini-input-label">
+                현재고 (stock_level)
+              </label>
               <input
                 type="number"
                 min={0}
@@ -1499,36 +1015,36 @@ export default function DemandForecasting() {
                 onChange={(e) =>
                   setStockLevel(Math.max(0, Number(e.target.value) || 0))
                 }
-                style={styles.miniInput}
+                className="df-mini-input"
               />
             </div>
 
             <div onWheel={handleWheelForecast}>
-              <label style={styles.miniInputLabel}>7일 예상수요</label>
+              <label className="df-mini-input-label">7일 예상수요</label>
               <input
                 type="number"
                 min={0}
                 step={0.01}
                 value={forecastInput7d}
                 onChange={handleForecastInputChange}
-                style={styles.miniInputHighlight}
+                className="df-mini-input df-mini-input--highlight"
               />
             </div>
 
             <div onWheel={handleWheelStd}>
-              <label style={styles.miniInputLabel}>수요 표준편차</label>
+              <label className="df-mini-input-label">수요 표준편차</label>
               <input
                 type="number"
                 min={0}
                 step={0.01}
                 value={stdDev}
                 onChange={handleStdDevInputChange}
-                style={styles.miniInput}
+                className="df-mini-input"
               />
             </div>
 
             <div onWheel={handleWheelLead}>
-              <label style={styles.miniInputLabel}>리드타임 (일)</label>
+              <label className="df-mini-input-label">리드타임 (일)</label>
               <input
                 type="number"
                 min={1}
@@ -1537,27 +1053,27 @@ export default function DemandForecasting() {
                 onChange={(e) =>
                   setLeadTimeDays(Math.max(1, Number(e.target.value) || 1))
                 }
-                style={styles.miniInput}
+                className="df-mini-input"
               />
             </div>
 
             <div onWheel={handleWheelSafetyStock}>
-              <label style={styles.miniInputLabel}>산출 안전재고</label>
+              <label className="df-mini-input-label">산출 안전재고</label>
               <input
                 type="number"
                 min={0}
                 step={0.01}
                 value={safetyStockInput}
                 onChange={handleSafetyStockInputChange}
-                style={styles.miniInputBlue}
+                className="df-mini-input df-mini-input--blue"
               />
             </div>
           </div>
 
-          <div style={styles.sliderCard} onWheel={handleWheelAdjSlider}>
-            <div style={styles.sliderTopRow}>
-              <span style={styles.sliderLabel}>수요 증감률 조정 (%)</span>
-              <span style={styles.badgeGreen}>{formattedAdj}</span>
+          <div className="df-slider-card" onWheel={handleWheelAdjSlider}>
+            <div className="df-slider-top-row">
+              <span className="df-slider-label">수요 증감률 조정 (%)</span>
+              <span className="df-badge-green">{formattedAdj}</span>
             </div>
             <input
               type="range"
@@ -1567,19 +1083,21 @@ export default function DemandForecasting() {
               value={adjustmentPct}
               onInput={handleAdjustmentSlider}
               onChange={handleAdjustmentSlider}
-              style={styles.rangeInput}
+              className="df-range-input"
             />
-            <div style={styles.sliderTicks}>
+            <div className="df-slider-ticks">
               <span>-20% (비수기 감소)</span>
               <span>0% (기본 예측)</span>
               <span>+50% (프로모션 급증)</span>
             </div>
           </div>
 
-          <div style={styles.sliderCard} onWheel={handleWheelSfSlider}>
-            <div style={styles.sliderTopRow}>
-              <span style={styles.sliderLabel}>안전재고 계수 (Safety Factor)</span>
-              <span style={styles.badgeBlue}>{safetyFactor.toFixed(1)}</span>
+          <div className="df-slider-card" onWheel={handleWheelSfSlider}>
+            <div className="df-slider-top-row">
+              <span className="df-slider-label">
+                안전재고 계수 (Safety Factor)
+              </span>
+              <span className="df-badge-blue">{safetyFactor.toFixed(1)}</span>
             </div>
             <input
               type="range"
@@ -1589,9 +1107,9 @@ export default function DemandForecasting() {
               value={safetyFactor}
               onInput={handleSafetySlider}
               onChange={handleSafetySlider}
-              style={styles.rangeInput}
+              className="df-range-input"
             />
-            <div style={styles.sliderTicks}>
+            <div className="df-slider-ticks">
               <span>0.5 (최소 버퍼)</span>
               <span>1.5 (표준 권장)</span>
               <span>3.0 (결품 절대 방지)</span>
@@ -1599,20 +1117,30 @@ export default function DemandForecasting() {
           </div>
         </section>
 
-        <div style={styles.rightColumn}>
-          <section style={styles.orderCard}>
-            <div style={styles.orderHeaderRow}>
-              <span style={styles.orderTag}>OPTIMAL ORDER QUANTITY</span>
-              <span style={styles.deltaBadge(deltaTone)}>{deltaLabel}</span>
+        <div className="df-right-column">
+          <section className="df-order-card">
+            <div className="df-order-header-row">
+              <span className="df-order-tag">OPTIMAL ORDER QUANTITY</span>
+              <span
+                className={`df-delta-badge ${
+                  deltaTone === "up"
+                    ? "df-delta-badge--up"
+                    : deltaTone === "down"
+                    ? "df-delta-badge--down"
+                    : ""
+                }`}
+              >
+                {deltaLabel}
+              </span>
             </div>
-            <div style={styles.orderTitle}>시뮬레이션 최종 권장 발주량</div>
-            <div style={styles.orderQtyRow}>
-              <span style={styles.orderQtyNum}>
+            <div className="df-order-title">시뮬레이션 최종 권장 발주량</div>
+            <div className="df-order-qty-row">
+              <span className="df-order-qty-num">
                 {calc.recommendedOrderQty.toLocaleString()}
               </span>
-              <span style={styles.orderQtyUnit}>개</span>
+              <span className="df-order-qty-unit">개</span>
             </div>
-            <div style={styles.orderCostText}>
+            <div className="df-order-cost-text">
               예상 발주 금액: ${calc.estimatedOrderAmount.toLocaleString()} (단가 $
               {unitPrice.toLocaleString()})
             </div>
@@ -1624,96 +1152,84 @@ export default function DemandForecasting() {
                   `${selectedItem?.id || "품목"} ${calc.recommendedOrderQty.toLocaleString()}개 ($${calc.estimatedOrderAmount.toLocaleString()}) 발주 요청이 생성되었습니다.`
                 )
               }
-              style={styles.orderBtn}
+              className="df-order-btn"
             >
               <ShoppingCart size={16} />
               이 수량으로 즉시 발주 요청 생성
             </button>
 
-            {orderNotice && (
-              <div
-                style={{
-                  fontSize: "12px",
-                  color: "#ecfdf5",
-                  backgroundColor: "rgba(2, 6, 23, 0.3)",
-                  padding: "8px 12px",
-                  borderRadius: "8px",
-                }}
-              >
-                {orderNotice}
-              </div>
-            )}
+            {orderNotice && <div className="df-order-notice">{orderNotice}</div>}
           </section>
 
-          <section style={styles.chartCard}>
-            <div style={styles.cardHeaderRow}>
-              <h3 style={styles.cardTitle}>재고 vs 수요 vs 발주</h3>
-              <span style={styles.cardSubNote}>단위: 개</span>
+          <section className="df-chart-card">
+            <div className="df-card-header-row">
+              <h3 className="df-card-title">재고 vs 수요 vs 발주</h3>
+              <span className="df-card-sub-note">단위: 개</span>
             </div>
-            <div style={styles.chartCanvasWrap}>
+            <div className="df-chart-canvas-wrap">
               <canvas ref={barCanvasRef} />
             </div>
           </section>
         </div>
       </div>
 
-      <section style={styles.fullTableCard}>
-        <div style={styles.cardHeaderRow}>
-          <h3 style={styles.cardTitle}>7일 일별 재고 추이</h3>
-          <span style={styles.cardSubNote}>
-            일평균 소진: {calc.dailyAvg}개 · 안전재고 기준: {calc.calculatedSafetyStock}개
+      <section className="df-full-table-card">
+        <div className="df-card-header-row">
+          <h3 className="df-card-title">7일 일별 재고 추이</h3>
+          <span className="df-card-sub-note">
+            일평균 소진: {calc.dailyAvg}개 · 안전재고 기준:{" "}
+            {calc.calculatedSafetyStock}개
           </span>
         </div>
 
-        <div style={styles.lineChartCanvasWrap}>
+        <div className="df-line-chart-canvas-wrap">
           <canvas ref={lineCanvasRef} />
         </div>
 
-        <div style={styles.tableScrollWrap}>
-          <table style={styles.trendTable}>
+        <div className="df-table-scroll-wrap">
+          <table className="df-trend-table">
             <thead>
               <tr>
-                <th style={styles.th}>일자</th>
-                <th style={styles.th}>누적 소진량</th>
-                <th style={styles.th}>예상 재고</th>
-                <th style={styles.th}>안전재고 기준</th>
-                <th style={styles.th}>안전재고 대비</th>
-                <th style={styles.th}>상태</th>
+                <th className="df-th">일자</th>
+                <th className="df-th">누적 소진량</th>
+                <th className="df-th">예상 재고</th>
+                <th className="df-th">안전재고 기준</th>
+                <th className="df-th">안전재고 대비</th>
+                <th className="df-th">상태</th>
               </tr>
             </thead>
             <tbody>
               {calc.dailyRows.map((row) => {
-                const pillStyle =
+                const pillClass =
                   row.dayStatus === "위험"
-                    ? styles.pillDanger
+                    ? "df-pill df-pill--danger"
                     : row.dayStatus === "주의"
-                    ? styles.pillCaution
-                    : styles.pillSafe;
+                    ? "df-pill df-pill--caution"
+                    : "df-pill df-pill--safe";
 
                 return (
                   <tr key={row.dayLabel}>
-                    <td style={{ ...styles.td, fontWeight: 700 }}>{row.dayLabel}</td>
-                    <td style={styles.td}>{row.cumulativeUsed.toFixed(1)}개</td>
-                    <td style={{ ...styles.td, fontWeight: 700 }}>
+                    <td className="df-td df-td--bold">{row.dayLabel}</td>
+                    <td className="df-td">{row.cumulativeUsed.toFixed(1)}개</td>
+                    <td className="df-td df-td--bold">
                       {row.projectedStock.toFixed(1)}개
                     </td>
-                    <td style={styles.td}>{row.safetyStock.toFixed(1)}개</td>
+                    <td className="df-td">{row.safetyStock.toFixed(1)}개</td>
                     <td
-                      style={{
-                        ...styles.td,
-                        color: row.bufferDiff < 0 ? "#f87171" : "#34d399",
-                        fontWeight: 600,
-                      }}
+                      className={`df-td df-td--bold ${
+                        row.bufferDiff < 0 ? "df-val--red" : "df-val--green"
+                      }`}
                     >
                       {row.bufferDiff >= 0
                         ? `+${row.bufferDiff.toFixed(1)}`
                         : row.bufferDiff.toFixed(1)}
                       개
                     </td>
-                    <td style={styles.td}>
-                      <span style={pillStyle}>
+                    <td className="df-td">
+                      <span className={pillClass}>
                         {row.dayStatus}
-                        {(row.isFirstCaution || row.isFirstDanger) && "(최초 진입)"}
+                        {(row.isFirstCaution || row.isFirstDanger) &&
+                          "(최초 진입)"}
                       </span>
                     </td>
                   </tr>

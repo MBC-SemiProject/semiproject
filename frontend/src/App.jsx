@@ -2,7 +2,7 @@ import { useState } from 'react';
 import Sidebar from './components/Sidebar';
 import LoginPage from './auth/LoginPage';
 import SignupPage from './auth/SignupPage';
-import CategoryTopItemsSection from '../Categori_Visual/CategoryTopItemsSection';
+import CategoryTopItemsSection from './Categori_Visual/CategoryTopItemsSection';
 import DemandForecasting from './Demand_Forecasting/Demand_Forecasting';
 import JinStockList from './jin/JinStockList';
 import './App.css';
