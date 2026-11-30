@@ -28,3 +28,9 @@ __pycache__/
 *.pyc
 *.pyo
 *.pyd
+
+# Package Managers & Lock files
+package.json
+package-lock.json
+yarn.lock
+pnpm-lock.yaml 
