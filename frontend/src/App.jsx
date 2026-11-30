@@ -1,12 +1,13 @@
-import React, { useState } from 'react';
+import { useState } from 'react';
 import Sidebar from './components/Sidebar';
 import LoginPage from './auth/LoginPage';
 import SignupPage from './auth/SignupPage';
+import CategoryTopItemsSection from '../Categori_Visual/CategoryTopItemsSection';
 import DemandForecasting from './Demand_Forecasting/Demand_Forecasting';
 import JinStockList from './jin/JinStockList';
 import './App.css';
 
-export default function App() {
+function App() {
   const [currentUser, setCurrentUser] = useState(null);
   const [authView, setAuthView] = useState('login');
   const [activeTab, setActiveTab] = useState('dashboard');
@@ -29,9 +30,16 @@ export default function App() {
           ))}
         </div>
         {authView === 'login' ? (
-          <LoginPage onLoginSuccess={setCurrentUser} switchToSignup={() => setAuthView('signup')} showToast={showToast} />
+          <LoginPage
+            onLoginSuccess={setCurrentUser}
+            switchToSignup={() => setAuthView('signup')}
+            showToast={showToast}
+          />
         ) : (
-          <SignupPage switchToLogin={() => setAuthView('login')} showToast={showToast} />
+          <SignupPage
+            switchToLogin={() => setAuthView('login')}
+            showToast={showToast}
+          />
         )}
       </>
     );
@@ -63,8 +71,13 @@ export default function App() {
         </header>
 
         <main style={{ padding: '1.5rem', maxWidth: '1200px', width: '100%', margin: '0 auto' }}>
-          {activeTab === 'dashboard' && <JinStockList/>}
-          {activeTab === 'forecasting' && <DemandForecasting />}
+          {activeTab === 'dashboard' && <JinStockList />}
+          {activeTab === 'forecasting' && (
+            <div className="space-y-6">
+              <DemandForecasting />
+              <CategoryTopItemsSection />
+            </div>
+          )}
           {activeTab === 'items' && <div>물품 및 입출고 관리 컴포넌트 영역</div>}
           {activeTab === 'financials' && <div>재무 및 매출 통계 컴포넌트 영역</div>}
         </main>
@@ -72,3 +85,5 @@ export default function App() {
     </div>
   );
 }
+
+export default App;
