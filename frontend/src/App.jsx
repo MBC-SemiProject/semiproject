@@ -2,6 +2,10 @@ import React, { useState } from 'react';
 import Sidebar from './components/Sidebar';
 import LoginPage from './auth/LoginPage';
 import SignupPage from './auth/SignupPage';
+<<<<<<< Updated upstream
+=======
+import CategoryTopItemsSection from './Categori_Visual/CategoryTopItemsSection';
+>>>>>>> Stashed changes
 import DemandForecasting from './Demand_Forecasting/Demand_Forecasting';
 import './App.css';
 
