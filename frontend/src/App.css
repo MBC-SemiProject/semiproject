@@ -233,7 +233,6 @@ input[type="date"]::-webkit-calendar-picker-indicator {
   flex-direction: column;
   justify-content: space-between;
   position: fixed;
-  inset-y: 0;
   left: 0;
   z-index: 30;
 }
