@@ -3,6 +3,7 @@ import Sidebar from './components/Sidebar';
 import LoginPage from './auth/LoginPage';
 import SignupPage from './auth/SignupPage';
 import DemandForecasting from './Demand_Forecasting/Demand_Forecasting';
+import JinStockList from './jin/JinStockList';
 import './App.css';
 
 export default function App() {
@@ -62,7 +63,7 @@ export default function App() {
         </header>
 
         <main style={{ padding: '1.5rem', maxWidth: '1200px', width: '100%', margin: '0 auto' }}>
-          {activeTab === 'dashboard' && <div>대시보드 컴포넌트 영역</div>}
+          {activeTab === 'dashboard' && <JinStockList/>}
           {activeTab === 'forecasting' && <DemandForecasting />}
           {activeTab === 'items' && <div>물품 및 입출고 관리 컴포넌트 영역</div>}
           {activeTab === 'financials' && <div>재무 및 매출 통계 컴포넌트 영역</div>}

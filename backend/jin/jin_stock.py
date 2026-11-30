@@ -21,7 +21,7 @@ from db import Base  # noqa: E402
 # 내 로컬 MySQL 접속 정보. 환경이 다르면 여기만 바꾸면 된다.
 DB_USER = "root"
 DB_PASSWORD = "1234"
-DB_NAME = "logistics_db"
+DB_NAME = "sample_db"
 
 # db.py의 engine은 sample_db에 접속하므로 이 파일 전용 engine을 따로 만든다.
 # URL.create는 비밀번호에 @, # 같은 특수문자가 있어도 그대로 처리한다.
