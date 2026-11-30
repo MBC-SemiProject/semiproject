@@ -9,7 +9,7 @@ import pandas as pd
 DAY_LABELS = ["11/20", "11/21", "11/22", "11/23", "11/24", "11/25", "11/26"]
 DAY_WEIGHTS = [0.69, 0.81, 0.93, 1.18, 1.04, 1.07, 1.25]
 ACTUAL_RATIOS = [0.95, 0.96, 0.93, 0.96, 0.95, 0.98, 0.96]
-
+1
 
 def _safe_float(val: Any, default: float = 0.0) -> float:
     try:
