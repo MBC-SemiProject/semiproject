@@ -5,7 +5,7 @@ from sqlalchemy import String, Text, DateTime, create_engine, func, select
 from sqlalchemy.orm import DeclarativeBase, Mapped, mapped_column, Session
 
 engine = create_engine(
-    "mysql+mysqlconnector://root:1234@localhost:3306/sample_db"
+    "mysql+mysqlconnector://root:1234@localhost:3306/logistics_db"
 )
 
 class Base(DeclarativeBase):
