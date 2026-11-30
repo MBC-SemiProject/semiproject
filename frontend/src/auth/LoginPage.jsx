@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { User, Lock, ArrowRight } from 'lucide-react';
+import { User, Lock, ArrowRight, Boxes } from 'lucide-react';
 
 export default function LoginPage({ onLoginSuccess, switchToSignup, showToast }) {
   const [employeeNumber, setEmployeeNumber] = useState('EMP-2026-001');
@@ -38,14 +38,30 @@ export default function LoginPage({ onLoginSuccess, switchToSignup, showToast })
             <div className="form-group">
               <label className="form-label">사원번호 (Employee Number)</label>
               <div className="input-wrapper">
-                <input type="text" required placeholder='사번을 입력하세요' onChange={(e) => setEmployeeNumber(e.target.value)} className="form-input" />
+                <User className="input-icon" />
+                <input 
+                  type="text" 
+                  required 
+                  placeholder='사번을 입력하세요' 
+                  value={employeeNumber}
+                  onChange={(e) => setEmployeeNumber(e.target.value)} 
+                  className="form-input with-icon" 
+                />
               </div>
             </div>
 
             <div className="form-group">
               <label className="form-label">비밀번호 (Password)</label>
               <div className="input-wrapper">
-                <input type="password" required placeholder='비밀번호를 입력하세요' onChange={(e) => setPassword(e.target.value)} className="form-input" />
+                <Lock className="input-icon" />
+                <input 
+                  type="password" 
+                  required 
+                  placeholder='비밀번호를 입력하세요' 
+                  value={password}
+                  onChange={(e) => setPassword(e.target.value)} 
+                  className="form-input with-icon" 
+                />
               </div>
             </div>
 
