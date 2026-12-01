@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import "../App.css";
 import "../css/JinStockList.css";
+import InventoryBarChart from "./InventoryBarChart";
 
 // 백엔드(jin_stock.py) 주소. 배포 환경이 다르면 이 값만 바꾸면 됩니다.
 const API_BASE = "http://localhost:8000";
@@ -32,6 +33,7 @@ function JinStockList() {
   const [lowStockOnly, setLowStockOnly] = useState(false);
   const [categories, setCategories] = useState([]);
   const [zones, setZones] = useState([]);
+  const [viewMode, setViewMode] = useState("list");
   const [result, setResult] = useState({ query: null, items: [], error: "" });
 
   const query = new URLSearchParams({
@@ -125,6 +127,15 @@ function JinStockList() {
         >
           초기화
         </button>
+
+        <button
+          type="button"
+          className={`view-toggle-btn${viewMode === "chart" ? " active" : ""}`}
+          aria-pressed={viewMode === "chart"}
+          onClick={() => setViewMode((prev) => (prev === "list" ? "chart" : "list"))}
+        >
+          {viewMode === "list" ? "그래프로 보기" : "리스트로 보기"}
+        </button>
       </div>
 
       {loading && (
@@ -138,7 +149,12 @@ function JinStockList() {
         </p>
       )}
 
-      {!loading && !result.error && (
+      {/* 표와 그래프는 같은 result.items를 사용하므로 필터가 똑같이 반영됨 */}
+      {!loading && !result.error && viewMode === "chart" && (
+        <InventoryBarChart items={result.items} />
+      )}
+
+      {!loading && !result.error && viewMode === "list" && (
         <div className="jin-table-wrap">
           <table>
             <thead>
