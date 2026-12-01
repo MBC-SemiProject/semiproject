@@ -110,8 +110,13 @@ SORT_ORDERS = {
 }
 
 
-def build_top10_query(category: str, zone: str, sort_by: str, low_stock_only: bool):
-    """조건에 맞는 품목 중 선택한 정렬 기준의 상위 TOP_N건(전체 합계) 조회문."""
+def build_top10_query(
+    category: str, zone: str, sort_by: str, low_stock_only: bool, item_id: str = ""
+):
+    """조건에 맞는 품목 중 선택한 정렬 기준의 상위 TOP_N건(전체 합계) 조회문.
+
+    item_id 검색어가 있으면 다른 필터는 무시하고 전체 품목에서 ID로만 찾는다.
+    """
     stmt = (
         select(
             Item.item_id,
@@ -126,14 +131,19 @@ def build_top10_query(category: str, zone: str, sort_by: str, low_stock_only: bo
         .join(ItemInventoryStatus, Item.item_id == ItemInventoryStatus.item_id)
         .join(ItemPrediction, Item.item_id == ItemPrediction.item_id)
     )
-    if category != "ALL":
-        stmt = stmt.where(Item.category == category)
-    if zone != "ALL":
-        stmt = stmt.where(Item.zone == zone)
-    if low_stock_only:
-        stmt = stmt.where(
-            ItemInventoryStatus.stock_level <= ItemInventoryStatus.reorder_point
-        )
+    keyword = item_id.strip()
+    if keyword:
+        # autoescape: 입력한 %, _ 가 LIKE 와일드카드로 동작하지 않게 함
+        stmt = stmt.where(Item.item_id.icontains(keyword, autoescape=True))
+    else:
+        if category != "ALL":
+            stmt = stmt.where(Item.category == category)
+        if zone != "ALL":
+            stmt = stmt.where(Item.zone == zone)
+        if low_stock_only:
+            stmt = stmt.where(
+                ItemInventoryStatus.stock_level <= ItemInventoryStatus.reorder_point
+            )
 
     return stmt.order_by(*SORT_ORDERS[sort_by]).limit(TOP_N)
 
@@ -147,6 +157,7 @@ def get_inventory_top10(
     zone: str = "ALL",
     sort_by: SortKey = "zone_asc",
     low_stock_only: bool = False,
+    item_id: str = "",
     db: Session = Depends(get_db),
 ):
     categories = db.scalars(
@@ -156,7 +167,7 @@ def get_inventory_top10(
     zones = db.scalars(select(Item.zone).distinct().order_by(Item.zone)).all()
 
     items = []
-    query = build_top10_query(category, zone, sort_by, low_stock_only)
+    query = build_top10_query(category, zone, sort_by, low_stock_only, item_id)
     for row in db.execute(query).mappings():
         item = dict(row)
         item["stock_status"] = (

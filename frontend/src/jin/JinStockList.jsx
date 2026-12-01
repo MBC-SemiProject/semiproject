@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import "../App.css";
 import "../css/JinStockList.css";
+import InventoryBarChart from "./InventoryBarChart";
 
 // 백엔드(jin_stock.py) 주소. 배포 환경이 다르면 이 값만 바꾸면 됩니다.
 const API_BASE = "http://localhost:8000";
@@ -15,13 +16,6 @@ const SORT_OPTIONS = [
 
 const isLowStock = (item) => item.stock_level <= item.reorder_point;
 
-const recommendedQuantity = (item) =>
-  Math.max(
-    Math.ceil((item.forecasted_demand_next_7d ?? 0) * 2 - item.stock_level),
-    item.reorder_point - item.stock_level + 50,
-    10
-  );
-
 async function requestJson(url, options) {
   const response = await fetch(url, options);
   const body = await response.json().catch(() => null);
@@ -32,85 +26,6 @@ async function requestJson(url, options) {
   return body;
 }
 
-function OrderPanel({ item, onClose }) {
-  const [quantity, setQuantity] = useState(String(recommendedQuantity(item)));
-  const [submitting, setSubmitting] = useState(false);
-  const [order, setOrder] = useState(null);
-  const [error, setError] = useState("");
-
-  const handleSubmit = async () => {
-    const requested = Number(quantity);
-    if (!Number.isInteger(requested) || requested <= 0) {
-      setError("발주 수량은 1 이상의 정수로 입력하세요.");
-      return;
-    }
-
-    setSubmitting(true);
-    setError("");
-    try {
-      const created = await requestJson(`${API_BASE}/api/purchase-orders`, {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ item_id: item.item_id, requested_quantity: requested }),
-      });
-      setOrder(created);
-    } catch (e) {
-      setError(e.message);
-    } finally {
-      setSubmitting(false);
-    }
-  };
-
-  return (
-    <div className="jin-order">
-      <p className="jin-order-title">발주 시뮬레이션: {item.item_id}</p>
-      <p>
-        현재고: {item.stock_level} / 재주문점: {item.reorder_point} / 리드타임:{" "}
-        {item.lead_time_days}일
-      </p>
-      <p>권장 발주 수량: {recommendedQuantity(item)}</p>
-      <label>
-        발주 수량{" "}
-        <input
-          type="number"
-          min="1"
-          step="1"
-          value={quantity}
-          disabled={submitting || order !== null}
-          onChange={(e) => setQuantity(e.target.value)}
-        />
-      </label>
-      <button
-        type="button"
-        className="jin-btn"
-        disabled={submitting || order !== null}
-        onClick={handleSubmit}
-      >
-        {submitting ? "요청 중..." : "발주 확정"}
-      </button>
-      <button
-        type="button"
-        className="jin-btn jin-btn-secondary"
-        disabled={submitting}
-        onClick={onClose}
-      >
-        닫기
-      </button>
-      {error && (
-        <p role="alert" className="jin-message jin-error">
-          {error}
-        </p>
-      )}
-      {order && (
-        <p role="status" className="jin-message jin-success">
-          발주가 접수되었습니다. (발주번호 {order.order_id}, 수량 {order.requested_quantity},
-          상태 {order.status}, 입고 예정일 {order.expected_date})
-        </p>
-      )}
-    </div>
-  );
-}
-
 function JinStockList() {
   const [category, setCategory] = useState("ALL");
   const [zone, setZone] = useState("ALL");
@@ -118,16 +33,25 @@ function JinStockList() {
   const [lowStockOnly, setLowStockOnly] = useState(false);
   const [categories, setCategories] = useState([]);
   const [zones, setZones] = useState([]);
+  const [viewMode, setViewMode] = useState("list");
+  const [idInput, setIdInput] = useState("");
+  const [idSearch, setIdSearch] = useState(""); // 검색 버튼/Enter로 적용된 값
   const [result, setResult] = useState({ query: null, items: [], error: "" });
-  const [selectedId, setSelectedId] = useState(null);
 
   const query = new URLSearchParams({
     category,
     zone,
     sort_by: sortBy,
     low_stock_only: String(lowStockOnly),
+    ...(idSearch && { item_id: idSearch }),
   }).toString();
   const loading = result.query !== query;
+
+  // 필터를 직접 바꾸면 ID 검색은 해제 (검색 중에는 서버가 필터를 무시하므로)
+  const clearIdSearch = () => {
+    setIdInput("");
+    setIdSearch("");
+  };
 
   useEffect(() => {
     // 조건을 빠르게 바꿀 때 이전 응답이 최신 결과를 덮어쓰지 않도록 취소
@@ -149,12 +73,6 @@ function JinStockList() {
     return () => controller.abort();
   }, [query]);
 
-  // 조회 조건이 바뀌면 열려 있던 발주 영역은 닫음
-  const changeFilter = (setter, value) => {
-    setter(value);
-    setSelectedId(null);
-  };
-
   return (
     <div className="jin-stock">
       <h2>창고 재고 현황 목록 (Items Master)</h2>
@@ -164,7 +82,10 @@ function JinStockList() {
       <div className="jin-controls">
         <label>
           카테고리{" "}
-          <select value={category} onChange={(e) => changeFilter(setCategory, e.target.value)}>
+          <select value={category} onChange={(e) => {
+            setCategory(e.target.value);
+            clearIdSearch();
+          }}>
             <option value="ALL">전체 카테고리</option>
             {categories.map((cat) => (
               <option key={cat} value={cat}>
@@ -176,7 +97,10 @@ function JinStockList() {
 
         <label>
           창고 구역{" "}
-          <select value={zone} onChange={(e) => changeFilter(setZone, e.target.value)}>
+          <select value={zone} onChange={(e) => {
+            setZone(e.target.value);
+            clearIdSearch();
+          }}>
             <option value="ALL">전체 구역</option>
             {zones.map((z) => (
               <option key={z} value={z}>
@@ -188,7 +112,7 @@ function JinStockList() {
 
         <label>
           정렬 기준{" "}
-          <select value={sortBy} onChange={(e) => changeFilter(setSortBy, e.target.value)}>
+          <select value={sortBy} onChange={(e) => setSortBy(e.target.value)}>
             {SORT_OPTIONS.map((option) => (
               <option key={option.value} value={option.value}>
                 {option.label}
@@ -201,10 +125,64 @@ function JinStockList() {
           <input
             type="checkbox"
             checked={lowStockOnly}
-            onChange={(e) => changeFilter(setLowStockOnly, e.target.checked)}
+            onChange={(e) => {
+              setLowStockOnly(e.target.checked);
+              clearIdSearch();
+            }}
           />
           재고 부족 품목만 보기
         </label>
+
+        <button
+          type="button"
+          className="jin-btn jin-btn-secondary"
+          onClick={() => {
+            setCategory("ALL");
+            setZone("ALL");
+            setSortBy("zone_asc");
+            setLowStockOnly(false);
+            clearIdSearch();
+          }}
+        >
+          초기화
+        </button>
+
+        <form
+          className="jin-search"
+          onSubmit={(e) => {
+            e.preventDefault();
+            const keyword = idInput.trim();
+            setIdSearch(keyword);
+            // 빈 검색은 검색 해제일 뿐이므로 기존 필터를 유지
+            if (keyword) {
+              setCategory("ALL");
+              setZone("ALL");
+              setLowStockOnly(false);
+            }
+          }}
+        >
+          <label>
+            ID
+            <input
+              type="text"
+              placeholder="ITM10001"
+              value={idInput}
+              onChange={(e) => setIdInput(e.target.value)}
+            />
+          </label>
+          <button type="submit" className="jin-btn jin-btn-secondary">
+            검색
+          </button>
+        </form>
+
+        <button
+          type="button"
+          className={`view-toggle-btn${viewMode === "chart" ? " active" : ""}`}
+          aria-pressed={viewMode === "chart"}
+          onClick={() => setViewMode((prev) => (prev === "list" ? "chart" : "list"))}
+        >
+          {viewMode === "list" ? "그래프로 보기" : "리스트로 보기"}
+        </button>
       </div>
 
       {loading && (
@@ -218,7 +196,12 @@ function JinStockList() {
         </p>
       )}
 
-      {!loading && !result.error && (
+      {/* 표와 그래프는 같은 result.items를 사용하므로 필터가 똑같이 반영됨 */}
+      {!loading && !result.error && viewMode === "chart" && (
+        <InventoryBarChart items={result.items} />
+      )}
+
+      {!loading && !result.error && viewMode === "list" && (
         <div className="jin-table-wrap">
           <table>
             <thead>
@@ -236,44 +219,32 @@ function JinStockList() {
             <tbody>
               {result.items.length === 0 && (
                 <tr>
-                  <td colSpan={8} className="jin-empty">조건에 맞는 품목이 없습니다.</td>
+                  <td colSpan={8} className="jin-empty">
+                    {idSearch ? "일치하는 품목 ID가 없습니다." : "조건에 맞는 품목이 없습니다."}
+                  </td>
                 </tr>
               )}
-              {result.items.flatMap((item) => {
-                const row = (
-                  <tr key={item.item_id}>
-                    <td className="jin-id">{item.item_id}</td>
-                    <td>{item.category}</td>
-                    <td>{item.zone}</td>
-                    <td className="jin-num">{item.stock_level}</td>
-                    <td className="jin-num">{item.reorder_point}</td>
-                    <td className="jin-num">{item.forecasted_demand_next_7d?.toFixed(2) ?? "-"}</td>
-                    <td>
-                      <span className={`jin-badge ${isLowStock(item) ? "jin-badge-low" : "jin-badge-ok"}`}>
-                        {isLowStock(item) ? "재고 부족" : "정상"}
-                      </span>
-                    </td>
-                    <td>
-                      <button
-                        type="button"
-                        className="jin-btn"
-                        onClick={() => setSelectedId(item.item_id)}
-                      >
-                        발주 시뮬레이션
-                      </button>
-                    </td>
-                  </tr>
-                );
-                if (item.item_id !== selectedId) return [row];
-                return [
-                  row,
-                  <tr key={`${item.item_id}-order`}>
-                    <td colSpan={8}>
-                      <OrderPanel item={item} onClose={() => setSelectedId(null)} />
-                    </td>
-                  </tr>,
-                ];
-              })}
+              {result.items.map((item) => (
+                <tr key={item.item_id}>
+                  <td className="jin-id">{item.item_id}</td>
+                  <td>{item.category}</td>
+                  <td>{item.zone}</td>
+                  <td className="jin-num">{item.stock_level}</td>
+                  <td className="jin-num">{item.reorder_point}</td>
+                  <td className="jin-num">{item.forecasted_demand_next_7d?.toFixed(2) ?? "-"}</td>
+                  <td>
+                    <span className={`jin-badge ${isLowStock(item) ? "jin-badge-low" : "jin-badge-ok"}`}>
+                      {isLowStock(item) ? "재고 부족" : "정상"}
+                    </span>
+                  </td>
+                  <td>
+                    {/* TODO: 추후 발주 시뮬레이션 페이지 이동 연결 */}
+                    <button type="button" className="jin-btn">
+                      발주 시뮬레이션
+                    </button>
+                  </td>
+                </tr>
+              ))}
             </tbody>
           </table>
         </div>
