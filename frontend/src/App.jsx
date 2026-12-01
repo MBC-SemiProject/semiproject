@@ -5,6 +5,7 @@ import SignupPage from './auth/SignupPage';
 import CategoryTopItemsSection from './Categori_Visual/CategoryTopItemsSection';
 import DemandForecasting from './Demand_Forecasting/Demand_Forecasting';
 import JinStockList from './jin/JinStockList';
+import Dashboard from './routher/Dashboard';
 import './App.css';
 
 function App() {
@@ -71,7 +72,11 @@ function App() {
         </header>
 
         <main style={{ padding: '1.5rem', maxWidth: '1200px', width: '100%', margin: '0 auto' }}>
-          {activeTab === 'dashboard' && <JinStockList />}
+          {activeTab === 'dashboard' &&
+            <div className="space-y-6">
+              <JinStockList /> 
+              <Dashboard />
+            </div>}
           {activeTab === 'forecasting' && (
             <div className="space-y-6">
               <DemandForecasting />
