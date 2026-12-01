@@ -112,6 +112,19 @@ function JinStockList() {
           />
           재고 부족 품목만 보기
         </label>
+
+        <button
+          type="button"
+          className="jin-btn jin-btn-secondary"
+          onClick={() => {
+            setCategory("ALL");
+            setZone("ALL");
+            setSortBy("zone_asc");
+            setLowStockOnly(false);
+          }}
+        >
+          초기화
+        </button>
       </div>
 
       {loading && (
