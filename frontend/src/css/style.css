@@ -1,0 +1,40 @@
+* { box-sizing: border-box; margin: 0; padding: 0; }
+body { font-family: sans-serif; background: #0b111c; color: #e5ecf5; line-height: 1.5; }
+.header { background: #131a26; border-bottom: 1px solid #263247; padding: 24px 20px; text-align: center; }
+.header p { color: #94a3b8; margin-top: 4px; }
+.container { max-width: 1200px; margin: 0 auto; padding: 24px 20px; display: flex; flex-direction: column; gap: 24px; }
+section { background: #131a26; border: 1px solid #263247; border-radius: 10px; padding: 20px; }
+h2 { font-size: 1.15rem; margin-bottom: 14px; }
+h3 { font-size: 1rem; margin: 16px 0 8px; }
+.description, .group-count { color: #94a3b8; font-size: 0.9rem; }
+
+.kpi-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); gap: 12px; }
+.kpi-card { background: #1a2333; border: 1px solid #2b3850; border-radius: 8px; padding: 14px; }
+.kpi-card span { display: block; font-size: 0.85rem; color: #94a3b8; }
+.kpi-card strong { font-size: 1.5rem; }
+.kpi-card.긴급 strong { color: #f87171; }
+.kpi-card.높음 strong { color: #fb923c; }
+.kpi-card.주의 strong { color: #facc15; }
+
+.chart-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); gap: 14px; }
+.chart-card { border: 1px solid #263247; border-radius: 8px; padding: 8px; min-height: 320px; }
+
+.filter-form { display: flex; flex-wrap: wrap; align-items: flex-end; gap: 12px; }
+.filter-form label { display: flex; flex-direction: column; gap: 4px; font-size: 0.85rem; }
+.filter-form select, .filter-form input { background: #0b111c; border: 1px solid #334155; border-radius: 6px; color: #fff; padding: 8px 10px; }
+.filter-form button, .reset-button, .download-buttons a { background: #2563eb; color: #fff; border: none; border-radius: 6px; padding: 8px 14px; text-decoration: none; cursor: pointer; font-size: 0.9rem; }
+.reset-button, .download-buttons a { background: #263247; }
+.download-buttons { margin-top: 14px; display: flex; gap: 10px; }
+
+.table-wrap { overflow-x: auto; border: 1px solid #263247; border-radius: 8px; }
+table { width: 100%; border-collapse: collapse; font-size: 0.9rem; text-align: center; }
+th, td { padding: 10px; border-bottom: 1px solid #263247; white-space: nowrap; }
+thead { background: #1a2333; }
+td.shortage { color: #f87171; font-weight: 700; }
+
+.badge { padding: 3px 8px; border-radius: 999px; font-size: 0.8rem; font-weight: 700; }
+.badge.긴급 { background: rgba(248, 113, 113, .2); color: #f87171; }
+.badge.높음 { background: rgba(251, 146, 60, .2); color: #fb923c; }
+.badge.주의 { background: rgba(250, 204, 21, .2); color: #facc15; }
+.badge.정상 { background: rgba(74, 222, 128, .2); color: #4ade80; }
+footer { text-align: center; color: #64748b; font-size: 0.85rem; }
