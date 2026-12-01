@@ -34,6 +34,8 @@ function JinStockList() {
   const [categories, setCategories] = useState([]);
   const [zones, setZones] = useState([]);
   const [viewMode, setViewMode] = useState("list");
+  const [idInput, setIdInput] = useState("");
+  const [idSearch, setIdSearch] = useState(""); // 검색 버튼/Enter로 적용된 값
   const [result, setResult] = useState({ query: null, items: [], error: "" });
 
   const query = new URLSearchParams({
@@ -41,8 +43,15 @@ function JinStockList() {
     zone,
     sort_by: sortBy,
     low_stock_only: String(lowStockOnly),
+    ...(idSearch && { item_id: idSearch }),
   }).toString();
   const loading = result.query !== query;
+
+  // 필터를 직접 바꾸면 ID 검색은 해제 (검색 중에는 서버가 필터를 무시하므로)
+  const clearIdSearch = () => {
+    setIdInput("");
+    setIdSearch("");
+  };
 
   useEffect(() => {
     // 조건을 빠르게 바꿀 때 이전 응답이 최신 결과를 덮어쓰지 않도록 취소
@@ -73,7 +82,10 @@ function JinStockList() {
       <div className="jin-controls">
         <label>
           카테고리{" "}
-          <select value={category} onChange={(e) => setCategory(e.target.value)}>
+          <select value={category} onChange={(e) => {
+            setCategory(e.target.value);
+            clearIdSearch();
+          }}>
             <option value="ALL">전체 카테고리</option>
             {categories.map((cat) => (
               <option key={cat} value={cat}>
@@ -85,7 +97,10 @@ function JinStockList() {
 
         <label>
           창고 구역{" "}
-          <select value={zone} onChange={(e) => setZone(e.target.value)}>
+          <select value={zone} onChange={(e) => {
+            setZone(e.target.value);
+            clearIdSearch();
+          }}>
             <option value="ALL">전체 구역</option>
             {zones.map((z) => (
               <option key={z} value={z}>
@@ -110,7 +125,10 @@ function JinStockList() {
           <input
             type="checkbox"
             checked={lowStockOnly}
-            onChange={(e) => setLowStockOnly(e.target.checked)}
+            onChange={(e) => {
+              setLowStockOnly(e.target.checked);
+              clearIdSearch();
+            }}
           />
           재고 부족 품목만 보기
         </label>
@@ -123,10 +141,39 @@ function JinStockList() {
             setZone("ALL");
             setSortBy("zone_asc");
             setLowStockOnly(false);
+            clearIdSearch();
           }}
         >
           초기화
         </button>
+
+        <form
+          className="jin-search"
+          onSubmit={(e) => {
+            e.preventDefault();
+            const keyword = idInput.trim();
+            setIdSearch(keyword);
+            // 빈 검색은 검색 해제일 뿐이므로 기존 필터를 유지
+            if (keyword) {
+              setCategory("ALL");
+              setZone("ALL");
+              setLowStockOnly(false);
+            }
+          }}
+        >
+          <label>
+            ID
+            <input
+              type="text"
+              placeholder="ITM10001"
+              value={idInput}
+              onChange={(e) => setIdInput(e.target.value)}
+            />
+          </label>
+          <button type="submit" className="jin-btn jin-btn-secondary">
+            검색
+          </button>
+        </form>
 
         <button
           type="button"
@@ -172,7 +219,9 @@ function JinStockList() {
             <tbody>
               {result.items.length === 0 && (
                 <tr>
-                  <td colSpan={8} className="jin-empty">조건에 맞는 품목이 없습니다.</td>
+                  <td colSpan={8} className="jin-empty">
+                    {idSearch ? "일치하는 품목 ID가 없습니다." : "조건에 맞는 품목이 없습니다."}
+                  </td>
                 </tr>
               )}
               {result.items.map((item) => (

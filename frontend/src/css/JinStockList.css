@@ -38,6 +38,7 @@
 }
 
 .jin-stock select,
+.jin-stock input[type="text"],
 .jin-stock input[type="number"] {
   padding: 7px 10px;
   font: inherit;
@@ -49,6 +50,21 @@
 
 .jin-stock input[type="number"] {
   width: 100px;
+}
+
+/* 품목 ID 검색 */
+.jin-stock .jin-search {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.jin-stock input[type="text"] {
+  width: 130px;
+}
+
+.jin-stock input::placeholder {
+  color: #64748b;
 }
 
 .jin-stock input[type="checkbox"] {
