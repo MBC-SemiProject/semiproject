@@ -11,7 +11,6 @@ export default function Sidebar({ currentUser, onLogout, activeTab, setActiveTab
           </div>
           <div>
             <div style={{ fontWeight: 700, fontSize: '1.1rem' }}>SemiProject</div>
-            <div style={{ fontSize: '11px', color: '#34d399' }}>B2B Inventory AI</div>
           </div>
         </div>
 
@@ -41,11 +40,13 @@ export default function Sidebar({ currentUser, onLogout, activeTab, setActiveTab
       <div className="sidebar-footer">
         <div style={{ display: 'flex', alignItems: 'center', gap: '0.75rem', marginBottom: '0.75rem', padding: '0 0.5rem' }}>
           <div style={{ width: '2.25rem', height: '2.25rem', borderRadius: '50%', backgroundColor: '#059669', display: 'flex', alignItems: 'center', justifyContent: 'center', fontWeight: 'bold', fontSize: '0.875rem' }}>
-            {currentUser?.name?.charAt(0) || '원'}
+            {currentUser?.name?.charAt(0)}
           </div>
           <div>
-            <div style={{ fontSize: '0.875rem', fontWeight: 600 }}>{currentUser?.name || '김원기'}</div>
-            <div style={{ fontSize: '0.75rem', color: '#94a3b8' }}>{currentUser?.department || '물류관리팀'} · {currentUser?.role || 'MANAGER'}</div>
+            <div style={{ fontSize: '0.875rem', fontWeight: 600 }}>{currentUser?.name}</div>
+            <div style={{ fontSize: '0.75rem', color: '#94a3b8' }}>
+              {currentUser?.department} {currentUser?.department && currentUser?.role && '·'} {currentUser?.role}
+            </div>
           </div>
         </div>
         <button onClick={onLogout} className="btn-logout">
