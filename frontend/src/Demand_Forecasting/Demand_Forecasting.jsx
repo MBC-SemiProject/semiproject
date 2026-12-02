@@ -197,7 +197,7 @@ export default function DemandForecasting() {
   );
   const [selectedCategory, setSelectedCategory] = useState("ALL");
   const [top10Only, setTop10Only] = useState(true);
-  const [dbMessage, setDbMessage] = useState("warehouse_db 확인 중...");
+  const [, setDbMessage] = useState("warehouse_db 확인 중...");
 
   const initialItem = visibleItems[0] || RANKED_FALLBACK_ITEMS[0];
   const initialForecast = Number(
@@ -390,10 +390,6 @@ export default function DemandForecasting() {
 
   const handleCategoryChange = (e) => {
     setSelectedCategory(e.target.value);
-  };
-
-  const handleToggleTop10 = () => {
-    setTop10Only((prev) => !prev);
   };
 
   const handleSelectItem = (e) => {
@@ -767,15 +763,6 @@ export default function DemandForecasting() {
     };
   }, [calc.dailyRows]);
 
-  const orderDelta = calc.recommendedOrderQty - baselineOrderQty;
-  const deltaTone = orderDelta > 0 ? "up" : orderDelta < 0 ? "down" : "flat";
-  const deltaLabel =
-    orderDelta > 0
-      ? `기준 ${baselineOrderQty.toLocaleString()}개 → +${orderDelta.toLocaleString()}개`
-      : orderDelta < 0
-      ? `기준 ${baselineOrderQty.toLocaleString()}개 → ${orderDelta.toLocaleString()}개`
-      : `기준 ${baselineOrderQty.toLocaleString()}개 (변동 없음)`;
-
   const formattedAdj = `${adjustmentPct >= 0 ? "+" : ""}${adjustmentPct}%`;
 
   const badgeClass =
@@ -789,15 +776,6 @@ export default function DemandForecasting() {
     <div className="df-wrapper">
       <section className="df-top-panel">
         <div className="df-top-header-row">
-          <div>
-            <div className="df-eyebrow">
-              ML DEMAND FORECASTING ENGINE · {dbMessage}
-            </div>
-            <h1 className="df-main-title">
-              품목별 AI 7일 수요 예측 및 발주량 시뮬레이터
-            </h1>
-          </div>
-
           <div className="df-right-controls">
             <span className="df-control-label">카테고리:</span>
             <select
@@ -811,14 +789,6 @@ export default function DemandForecasting() {
                 </option>
               ))}
             </select>
-
-            <button
-              type="button"
-              onClick={handleToggleTop10}
-              className={`df-top10-btn ${top10Only ? "df-top10-btn--active" : ""}`}
-            >
-              {top10Only ? "발주량 상위 10개 적용중" : "전체 품목 표시중"}
-            </button>
 
             <span className="df-control-label">품목 선택:</span>
             <select
@@ -1119,20 +1089,6 @@ export default function DemandForecasting() {
 
         <div className="df-right-column">
           <section className="df-order-card">
-            <div className="df-order-header-row">
-              <span className="df-order-tag">OPTIMAL ORDER QUANTITY</span>
-              <span
-                className={`df-delta-badge ${
-                  deltaTone === "up"
-                    ? "df-delta-badge--up"
-                    : deltaTone === "down"
-                    ? "df-delta-badge--down"
-                    : ""
-                }`}
-              >
-                {deltaLabel}
-              </span>
-            </div>
             <div className="df-order-title">시뮬레이션 최종 권장 발주량</div>
             <div className="df-order-qty-row">
               <span className="df-order-qty-num">
