@@ -7,7 +7,7 @@
   color: #cbd5e1;
   color-scheme: dark;
   text-align: left;
-  font-size: 14px;
+  font-size: 15px;
 }
 
 .jin-stock h2 {
@@ -73,14 +73,14 @@
 .jin-stock th,
 .jin-stock td {
   padding: 12px 14px;
-  text-align: left;
+  text-align: center; /* 표 내용 전체 가운데 정렬 적용 */
   border-bottom: 1px solid #22314f;
 }
 
 .jin-stock th {
   background: #172642;
   color: #94a3b8;
-  font-size: 13px;
+  font-size: 15px;
   font-weight: 600;
 }
 
@@ -93,7 +93,7 @@
 }
 
 .jin-stock .jin-num {
-  text-align: right;
+  text-align: center; /* 숫자 칸도 가운데 정렬로 통일 */
   font-variant-numeric: tabular-nums;
 }
 
@@ -112,7 +112,7 @@
   padding: 3px 10px;
   border: 1px solid;
   border-radius: 999px;
-  font-size: 12px;
+  font-size: 15px;
   font-weight: 600;
 }
 
@@ -131,7 +131,7 @@
 .jin-stock .jin-btn {
   padding: 6px 12px;
   font: inherit;
-  font-size: 13px;
+  font-size: 15px;
   color: #fff;
   background: #2563eb;
   border: 1px solid #2563eb;
