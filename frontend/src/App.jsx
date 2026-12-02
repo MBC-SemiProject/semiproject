@@ -21,7 +21,6 @@ function loadStoredUser() {
 }
 
 function App() {
-
   const [currentUser, setCurrentUser] = useState(loadStoredUser);
   const [authView, setAuthView] = useState('login');
   const [activeTab, setActiveTab] = useState('dashboard');
@@ -102,7 +101,9 @@ function App() {
             </div>}
           {activeTab === 'forecasting' && (
             <div className="space-y-6">
-              <DemandForecasting />
+              <DemandForecasting
+                currentUserId={currentUser?.user_id ?? currentUser?.id ?? null}
+              />
               <CategoryTopItemsSection />
             </div>
           )}

@@ -19,30 +19,39 @@ const TYPE_DISPLAY_LABELS = {
   ADJUST: "재고 조정 (ADJUST)",
 };
 
-// 입출고 카드 입력창 크기 (카드 하단 공백을 줄이기 위해 기본보다 크게)
-const TX_FIELD_STYLE = { padding: "14px 12px", fontSize: "14px" };
+const PO_STATUS_OPTIONS = [
+  { value: "PENDING", label: "대기중 (PENDING)" },
+  { value: "APPROVED", label: "승인됨 (APPROVED)" },
+  { value: "COMPLETED", label: "입고완료 (COMPLETED)" },
+];
+
+const PO_STATUS_LABELS = {
+  PENDING: { label: "대기중 (PENDING)", bg: "rgba(251, 191, 36, 0.16)", color: "#fbbf24" },
+  APPROVED: { label: "승인됨 (APPROVED)", bg: "rgba(59, 130, 246, 0.16)", color: "#60a5fa" },
+  COMPLETED: { label: "입고완료 (COMPLETED)", bg: "rgba(52, 211, 153, 0.16)", color: "#34d399" },
+};
 
 export default function InventoryManagementHub({
   currentUserName,
   currentUserId,
   onAfterSubmit,
 }) {
-  // --- [0] 로그인한 사용자 정보 (props를 직접 사용, 화면에서 수정 불가) ---
+  // --- [0] 로그인한 사용자 정보 ---
   const loginUserId = Number(currentUserId);
   const hasLoginUser = Number.isFinite(loginUserId) && loginUserId > 0;
 
   // --- [1] 신규 물품 등록 관련 State ---
   const [submittingItem, setSubmittingItem] = useState(false);
   const [itemFormData, setItemFormData] = useState({
-    item_id: '',
-    category: 'Apparel',
-    zone: 'A',
-    unit_price: '',
-    storage_location_id: '',
-    holding_cost_per_unit_day: '',
-    handling_cost_per_unit: '',
-    initial_stock: '',
-    reorder_point: '',
+    item_id: "",
+    category: "Apparel",
+    zone: "A",
+    unit_price: "",
+    storage_location_id: "",
+    holding_cost_per_unit_day: "",
+    handling_cost_per_unit: "",
+    initial_stock: "",
+    reorder_point: "",
   });
 
   const handleItemFormChange = (e) => {
@@ -53,11 +62,14 @@ export default function InventoryManagementHub({
     }));
   };
 
-  // --- [2] 입출고 및 재고 조정 관련 State ---
+  // --- [2] 입출고 및 발주 요청 현황 State ---
   const [items, setItems] = useState([]);
   const [transactions, setTransactions] = useState([]);
+  const [purchaseOrders, setPurchaseOrders] = useState([]);
   const [loading, setLoading] = useState(true);
   const [submittingTx, setSubmittingTx] = useState(false);
+  const [updatingPoId, setUpdatingPoId] = useState(null);
+  const [poStatusFeedback, setPoStatusFeedback] = useState(null);
 
   const [selectedCategory, setSelectedCategory] = useState(ALL_CATEGORIES);
   const [itemId, setItemId] = useState("");
@@ -72,9 +84,10 @@ export default function InventoryManagementHub({
   const loadData = useCallback(async ({ resetInputs = false } = {}) => {
     setLoading(true);
     try {
-      const [itemsRes, txRes] = await Promise.all([
+      const [itemsRes, txRes, poRes] = await Promise.all([
         fetch(`${API_BASE_URL}/api/items/`),
         fetch(`${API_BASE_URL}/api/transactions`),
+        fetch(`${API_BASE_URL}/api/transactions/purchase-orders`),
       ]);
 
       if (!itemsRes.ok) {
@@ -86,9 +99,11 @@ export default function InventoryManagementHub({
 
       const itemsData = await itemsRes.json();
       const txData = await txRes.json();
+      const poData = poRes.ok ? await poRes.json() : [];
 
       setItems(itemsData);
       setTransactions(txData);
+      setPurchaseOrders(Array.isArray(poData) ? poData : []);
       setFeedback((prev) => (prev?.type === "error" ? null : prev));
 
       if (resetInputs) {
@@ -98,6 +113,7 @@ export default function InventoryManagementHub({
         setTypeFilter("ALL");
         setSelectedCategory(ALL_CATEGORIES);
         setSearchQuery("");
+        setPoStatusFeedback(null);
         const sortedAll = [...itemsData].sort(
           (a, b) =>
             (Number(b.stock_level) || 0) - (Number(a.stock_level) || 0) ||
@@ -143,45 +159,105 @@ export default function InventoryManagementHub({
         item_id: itemFormData.item_id.trim(),
         category: itemFormData.category,
         zone: itemFormData.zone,
-        storage_location_id: itemFormData.storage_location_id.trim(),
+        storage_location_id: itemFormData.storage_location_id.trim() || null,
         unit_price: Number(itemFormData.unit_price),
-        holding_cost_per_unit_day: Number(itemFormData.holding_cost_per_unit_day),
-        handling_cost_per_unit: Number(itemFormData.handling_cost_per_unit),
+        holding_cost_per_unit_day: Number(itemFormData.holding_cost_per_unit_day || 0),
+        handling_cost_per_unit: Number(itemFormData.handling_cost_per_unit || 0),
         stock_level: Number(itemFormData.initial_stock),
         reorder_point: Number(itemFormData.reorder_point),
       };
 
       const response = await fetch(`${API_BASE_URL}/api/items/`, {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
         body: JSON.stringify(payload),
       });
 
       const resData = await response.json().catch(() => ({}));
 
       if (!response.ok) {
-        throw new Error(resData.detail || '물품 등록에 실패했습니다.');
+        throw new Error(resData.detail || "물품 등록에 실패했습니다.");
       }
 
       alert(`[ID: ${payload.item_id}] 신규 물품이 성공적으로 등록되었습니다!`);
 
       setItemFormData({
-        item_id: '',
-        category: 'Apparel',
-        zone: 'A',
-        storage_location_id: '',
-        unit_price: '',
-        holding_cost_per_unit_day: '',
-        handling_cost_per_unit: '',
-        initial_stock: '',
-        reorder_point: '',
+        item_id: "",
+        category: "Apparel",
+        zone: "A",
+        unit_price: "",
+        storage_location_id: "",
+        holding_cost_per_unit_day: "",
+        handling_cost_per_unit: "",
+        initial_stock: "",
+        reorder_point: "",
       });
 
       loadData({ resetInputs: false });
     } catch (error) {
-      alert(error.message || '오류가 발생했습니다.');
+      alert(error.message || "오류가 발생했습니다.");
     } finally {
       setSubmittingItem(false);
+    }
+  };
+
+  // --- [4] 발주 상태 변경 핸들러 ---
+  const handlePurchaseOrderStatusChange = async (orderId, nextStatus) => {
+    if (!orderId || !nextStatus) return;
+    setUpdatingPoId(orderId);
+    setPoStatusFeedback(null);
+    try {
+      const res = await fetch(
+        `${API_BASE_URL}/api/transactions/purchase-orders/${orderId}/status`,
+        {
+          method: "PATCH",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            status: nextStatus,
+            user_id: hasLoginUser ? loginUserId : null,
+          }),
+        }
+      );
+
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok) {
+        throw new Error(data.detail || "발주 상태 변경에 실패했습니다.");
+      }
+
+      setPurchaseOrders((prev) =>
+        prev.map((po) =>
+          po.order_id === orderId ? { ...po, status: data.status } : po
+        )
+      );
+
+      if (data.updated_stock != null && data.item_id) {
+        setItems((prev) =>
+          prev.map((it) =>
+            it.item_id === data.item_id
+              ? { ...it, stock_level: Number(data.updated_stock) }
+              : it
+          )
+        );
+      }
+
+      if (data.new_transaction) {
+        setTransactions((prev) => [...prev, data.new_transaction]);
+      }
+
+      setPoStatusFeedback({
+        type: "success",
+        text:
+          data.updated_stock != null
+            ? `PO-${orderId} 상태가 ${data.status}(으)로 변경되고 ${data.item_id} 재고(${data.updated_stock}개)가 입고 반영되었습니다.`
+            : `PO-${orderId} 상태가 ${data.status}(으)로 변경되었습니다.`,
+      });
+    } catch (err) {
+      setPoStatusFeedback({
+        type: "error",
+        text: err.message || "발주 상태 변경 중 오류가 발생했습니다.",
+      });
+    } finally {
+      setUpdatingPoId(null);
     }
   };
 
@@ -225,11 +301,10 @@ export default function InventoryManagementHub({
       return;
     }
     setItemId((prev) => {
-      const existsInAnyItem = items.some((it) => it.item_id === prev);
-      if (existsInAnyItem) return prev;
-      return top10CategoryItems[0].item_id;
+      const existsInTop10 = top10CategoryItems.some((it) => it.item_id === prev);
+      return existsInTop10 ? prev : top10CategoryItems[0].item_id;
     });
-  }, [items, top10CategoryItems]);
+  }, [top10CategoryItems]);
 
   const searchResults = useMemo(() => {
     const q = searchQuery.trim().toLowerCase();
@@ -277,12 +352,15 @@ export default function InventoryManagementHub({
     );
   }, [items, top10CategoryItems, itemId]);
 
-  const isSelectedOutsideTop10 = useMemo(() => {
-    if (!selectedItem) return false;
-    return !top10CategoryItems.some((it) => it.item_id === selectedItem.item_id);
-  }, [selectedItem, top10CategoryItems]);
-
   const currentStock = selectedItem ? Number(selectedItem.stock_level) || 0 : 0;
+  const rawSafetyStock =
+    selectedItem?.safety_stock ?? selectedItem?.min_stock ?? null;
+  const hasSafetyStock =
+    rawSafetyStock !== null &&
+    rawSafetyStock !== undefined &&
+    Number.isFinite(Number(rawSafetyStock));
+  const safetyStock = hasSafetyStock ? Number(rawSafetyStock) : null;
+
   const stockStatus = useMemo(() => {
     if (!selectedItem) return null;
     if (currentStock <= 0) {
@@ -293,13 +371,21 @@ export default function InventoryManagementHub({
         border: "rgba(248, 113, 113, 0.45)",
       };
     }
+    if (hasSafetyStock && currentStock < safetyStock) {
+      return {
+        label: "안전재고 부족",
+        bg: "rgba(251, 191, 36, 0.16)",
+        color: "#fbbf24",
+        border: "rgba(251, 191, 36, 0.45)",
+      };
+    }
     return {
       label: "정상",
       bg: "rgba(52, 211, 153, 0.16)",
       color: "#34d399",
       border: "rgba(52, 211, 153, 0.45)",
     };
-  }, [selectedItem, currentStock]);
+  }, [selectedItem, currentStock, hasSafetyStock, safetyStock]);
 
   const numericQuantity = Number(quantity);
   const isOutExceeded =
@@ -316,7 +402,7 @@ export default function InventoryManagementHub({
 
     return [...base].sort((a, b) => {
       if (a.transaction_id != null && b.transaction_id != null) {
-        return Number(a.transaction_id) - Number(b.transaction_id);
+        return Number(b.transaction_id) - Number(a.transaction_id);
       }
       return 0;
     });
@@ -335,13 +421,18 @@ export default function InventoryManagementHub({
   const handleSelectSearchedItem = (targetItem) => {
     if (!targetItem) return;
     setItemId(targetItem.item_id);
+    if (
+      selectedCategory !== ALL_CATEGORIES &&
+      (targetItem.category || "General") !== selectedCategory
+    ) {
+      setSelectedCategory(targetItem.category || "General");
+    }
   };
 
   const handleTransactionSubmit = async (e) => {
     e.preventDefault();
     const trimmedMemo = memo.trim();
 
-    // 로그인 정보가 없으면 기록하지 않음 (user_id NULL 저장 방지)
     if (!hasLoginUser) {
       setFeedback({
         type: "error",
@@ -446,6 +537,17 @@ export default function InventoryManagementHub({
     return TYPE_DISPLAY_LABELS[type] || type;
   };
 
+  const getPoStatusStyle = (status) => {
+    const key = String(status || "PENDING").toUpperCase();
+    return (
+      PO_STATUS_LABELS[key] || {
+        label: key,
+        bg: "rgba(148, 163, 184, 0.16)",
+        color: "#cbd5e1",
+      }
+    );
+  };
+
   const formatItemWithCategory = (row) => {
     if (!row?.item_id) return "-";
     const cat = row.category || itemCategoryMap.get(row.item_id);
@@ -454,7 +556,7 @@ export default function InventoryManagementHub({
 
   return (
     <div className="inv-tx-layout">
-      {/* ================= 3개 카드 가로 한 줄(3열) 배치 (높이 및 여백 통일) ================= */}
+      {/* ================= 3개 카드 가로 한 줄(3열) 배치 ================= */}
       <div
         className="inv-tx-top-row"
         style={{
@@ -464,7 +566,6 @@ export default function InventoryManagementHub({
           alignItems: "stretch",
         }}
       >
-
         {/* 1. 품목 검색 카드 */}
         <section className="inv-tx-card" style={{ height: "100%", justifyContent: "space-between" }}>
           <div>
@@ -517,6 +618,8 @@ export default function InventoryManagementHub({
                 display: "flex",
                 alignItems: "center",
                 justifyContent: "flex-end",
+                gap: "8px",
+                flexWrap: "wrap",
                 marginBottom: "10px",
                 fontSize: "0.78rem",
                 color: "#94a3b8",
@@ -530,16 +633,15 @@ export default function InventoryManagementHub({
             </div>
           </div>
 
-          <div style={{ flex: 1, position: "relative", minHeight: "270px", marginTop: "4px" }}>
           <div
             style={{
-              position: "absolute",
-              inset: 0,
+              maxHeight: "270px",
               overflowY: "auto",
               display: "flex",
               flexDirection: "column",
               gap: "6px",
               paddingRight: "2px",
+              marginTop: "4px",
             }}
           >
             {loading ? (
@@ -599,12 +701,11 @@ export default function InventoryManagementHub({
               })
             )}
           </div>
-          </div>
         </section>
 
-        {/* 2. 입출고 및 재고 조정 카드 (담당자는 로그인 사용자로 자동 지정) */}
+        {/* 2. 입출고 및 재고 조정 카드 */}
         <section className="inv-tx-card" style={{ height: "100%", justifyContent: "space-between" }}>
-          <div style={{ flex: 1, display: "flex", flexDirection: "column" }}>
+          <div>
             <div className="inv-tx-header" style={{ marginBottom: "12px" }}>
               <div className="inv-tx-icon-box">
                 <ArrowLeftRight size={19} />
@@ -634,8 +735,7 @@ export default function InventoryManagementHub({
               </button>
             </div>
 
-            <form className="inv-tx-form" onSubmit={handleTransactionSubmit} noValidate style={{ flex: 1, gap: "10px", justifyContent: "space-between" }}>
-              {/* 담당자: 로그인 사용자 (읽기 전용) */}
+            <form id="tx-adjust-form" className="inv-tx-form" onSubmit={handleTransactionSubmit} noValidate style={{ gap: "10px" }}>
               <div
                 style={{
                   display: "flex",
@@ -666,7 +766,7 @@ export default function InventoryManagementHub({
                   </label>
                   <select
                     id="tx-category-select"
-                    className="inv-tx-select" style={TX_FIELD_STYLE}
+                    className="inv-tx-select"
                     value={selectedCategory}
                     onChange={(e) => setSelectedCategory(e.target.value)}
                     disabled={loading || categories.length === 0}
@@ -692,26 +792,19 @@ export default function InventoryManagementHub({
                   </label>
                   <select
                     id="tx-item-select"
-                    className="inv-tx-select" style={TX_FIELD_STYLE}
+                    className="inv-tx-select"
                     value={selectedItem?.item_id || ""}
                     onChange={(e) => setItemId(e.target.value)}
-                    disabled={loading || (top10CategoryItems.length === 0 && !selectedItem)}
+                    disabled={loading || top10CategoryItems.length === 0}
                   >
-                    {top10CategoryItems.length === 0 && !selectedItem ? (
+                    {top10CategoryItems.length === 0 ? (
                       <option value="">품목 없음</option>
                     ) : (
-                      <>
-                        {isSelectedOutsideTop10 && selectedItem && (
-                          <option value={selectedItem.item_id}>
-                            검색선택: {selectedItem.item_id} ({selectedItem.stock_level}개)
-                          </option>
-                        )}
-                        {top10CategoryItems.map((item, idx) => (
-                          <option key={item.item_id} value={item.item_id}>
-                            #{idx + 1} {item.item_id} ({item.stock_level}개)
-                          </option>
-                        ))}
-                      </>
+                      top10CategoryItems.map((item) => (
+                        <option key={item.item_id} value={item.item_id}>
+                          {item.item_id} ({item.stock_level}개)
+                        </option>
+                      ))
                     )}
                   </select>
                 </div>
@@ -757,7 +850,7 @@ export default function InventoryManagementHub({
                   </label>
                   <select
                     id="tx-type-select"
-                    className="inv-tx-select" style={TX_FIELD_STYLE}
+                    className="inv-tx-select"
                     value={transactionType}
                     onChange={(e) => setTransactionType(e.target.value)}
                   >
@@ -776,13 +869,13 @@ export default function InventoryManagementHub({
                     type="number"
                     min={0}
                     step={1}
-                    className="inv-tx-input" style={TX_FIELD_STYLE}
+                    className="inv-tx-input"
                     value={quantity}
                     onFocus={() => {
-                      if (quantity === 0) setQuantity('');
+                      if (quantity === 0) setQuantity("");
                     }}
                     onBlur={() => {
-                      if (quantity === '' || Number.isNaN(Number(quantity))) setQuantity(0);
+                      if (quantity === "" || Number.isNaN(Number(quantity))) setQuantity(0);
                     }}
                     onChange={handleQuantityChange}
                   />
@@ -796,7 +889,7 @@ export default function InventoryManagementHub({
                 <input
                   id="tx-memo-input"
                   type="text"
-                  className="inv-tx-input" style={TX_FIELD_STYLE}
+                  className="inv-tx-input"
                   placeholder="예: B2B 정기 거래처 출고"
                   value={memo}
                   onChange={(e) => {
@@ -826,7 +919,7 @@ export default function InventoryManagementHub({
           <div style={{ marginTop: "12px" }}>
             <button
               type="submit"
-              onClick={handleTransactionSubmit}
+              form="tx-adjust-form"
               className="inv-tx-submit-btn"
               disabled={submittingTx || loading || !selectedItem || !hasLoginUser}
             >
@@ -848,7 +941,7 @@ export default function InventoryManagementHub({
               </div>
             </div>
 
-            <form onSubmit={handleItemSubmit} className="inv-tx-form" style={{ gap: "8px" }}>
+            <form id="new-item-form" onSubmit={handleItemSubmit} className="inv-tx-form" style={{ gap: "8px" }}>
               <div className="inv-tx-row-2">
                 <div className="inv-tx-field">
                   <label className="inv-tx-label">품목 코드 *</label>
@@ -989,20 +1082,29 @@ export default function InventoryManagementHub({
           <div style={{ marginTop: "12px" }}>
             <button
               type="submit"
-              onClick={handleItemSubmit}
+              form="new-item-form"
               disabled={submittingItem}
               className="inv-tx-submit-btn"
             >
               <PlusCircle size={16} />
-              {submittingItem ? '등록 중...' : '신규 물품 등록'}
+              {submittingItem ? "등록 중..." : "신규 물품 등록"}
             </button>
           </div>
         </section>
-
       </div>
 
-      {/* ================= [4] 최근 입출고 내역 섹션 (하단) ================= */}
-      <div className="inv-tx-bottom-row" style={{ marginTop: "20px" }}>
+      {/* ================= [4] 하단: 최근 입출고 내역 + 발주 요청 현황 ================= */}
+      <div
+        className="inv-tx-bottom-row"
+        style={{
+          display: "grid",
+          gridTemplateColumns: "repeat(auto-fit, minmax(380px, 1fr))",
+          gap: "20px",
+          alignItems: "start",
+          marginTop: "20px",
+        }}
+      >
+        {/* 좌측: 최근 입출고 내역 */}
         <section className="inv-tx-card">
           <div
             style={{
@@ -1065,7 +1167,7 @@ export default function InventoryManagementHub({
                 ) : (
                   filteredTransactions.map((row, index) => (
                     <tr key={row.transaction_id ?? index}>
-                      <td className="inv-tx-td">{index + 1}</td>
+                      <td className="inv-tx-td">{row.transaction_id ?? index + 1}</td>
                       <td className="inv-tx-td">
                         <strong>{formatItemWithCategory(row)}</strong>
                       </td>
@@ -1081,6 +1183,117 @@ export default function InventoryManagementHub({
                       <td className="inv-tx-td">{row.user_name || "-"}</td>
                     </tr>
                   ))
+                )}
+              </tbody>
+            </table>
+          </div>
+        </section>
+
+        {/* 우측: 발주 요청 현황 (purchase_orders) */}
+        <section className="inv-tx-card">
+          <div
+            style={{
+              display: "flex",
+              alignItems: "center",
+              justifyContent: "space-between",
+              gap: "8px",
+              marginBottom: "12px",
+            }}
+          >
+            <h2 className="inv-tx-title" style={{ margin: 0 }}>
+              발주 요청 현황 (purchase_orders)
+            </h2>
+            <span style={{ fontSize: "0.78rem", color: "#94a3b8" }}>
+              총 {purchaseOrders.length}건
+            </span>
+          </div>
+
+          {poStatusFeedback && (
+            <div
+              className={`inv-tx-feedback ${
+                poStatusFeedback.type === "success"
+                  ? "inv-tx-feedback--success"
+                  : "inv-tx-feedback--error"
+              }`}
+              style={{ fontSize: "0.78rem", padding: "6px 8px", marginBottom: "10px" }}
+            >
+              <span>{poStatusFeedback.text}</span>
+            </div>
+          )}
+
+          <div className="inv-tx-table-wrap">
+            <table className="inv-tx-table">
+              <thead>
+                <tr>
+                  <th className="inv-tx-th">발주번호</th>
+                  <th className="inv-tx-th">품목</th>
+                  <th className="inv-tx-th">요청수량</th>
+                  <th className="inv-tx-th">상태</th>
+                  <th className="inv-tx-th">상태 변경</th>
+                  <th className="inv-tx-th">등록한 담당자</th>
+                </tr>
+              </thead>
+              <tbody>
+                {purchaseOrders.length === 0 ? (
+                  <tr>
+                    <td
+                      colSpan={6}
+                      className="inv-tx-td"
+                      style={{ textAlign: "center", color: "#94a3b8", padding: "24px 12px" }}
+                    >
+                      등록된 발주 요청이 없습니다.
+                    </td>
+                  </tr>
+                ) : (
+                  purchaseOrders.map((po, idx) => {
+                    const st = getPoStatusStyle(po.status);
+                    const currentStatusKey = String(po.status || "PENDING").toUpperCase();
+                    const isUpdating = updatingPoId === po.order_id;
+                    return (
+                      <tr key={po.order_id ?? idx}>
+                        <td className="inv-tx-td">PO-{po.order_id ?? idx + 1}</td>
+                        <td className="inv-tx-td">
+                          <strong>{formatItemWithCategory(po)}</strong>
+                        </td>
+                        <td className="inv-tx-td">
+                          <strong>{po.requested_quantity}</strong>
+                        </td>
+                        <td className="inv-tx-td">
+                          <span
+                            style={{
+                              display: "inline-block",
+                              padding: "2px 8px",
+                              borderRadius: "9999px",
+                              fontSize: "0.72rem",
+                              fontWeight: 600,
+                              background: st.bg,
+                              color: st.color,
+                            }}
+                          >
+                            {st.label}
+                          </span>
+                        </td>
+                        <td className="inv-tx-td">
+                          <select
+                            className="inv-tx-select"
+                            value={currentStatusKey}
+                            disabled={!po.order_id || isUpdating}
+                            onChange={(e) =>
+                              handlePurchaseOrderStatusChange(po.order_id, e.target.value)
+                            }
+                            style={{ padding: "4px 8px", fontSize: "0.75rem", minWidth: "125px" }}
+                          >
+                            {PO_STATUS_OPTIONS.map((opt) => (
+                              <option key={opt.value} value={opt.value}>
+                                {opt.label}
+                              </option>
+                            ))}
+                          </select>
+                        </td>
+                        <td className="inv-tx-td">{po.user_name || "-"}</td>
+                      </tr>
+                    );
+                  })
                 )}
               </tbody>
             </table>

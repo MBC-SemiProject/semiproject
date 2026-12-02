@@ -7,7 +7,7 @@
   color: #cbd5e1;
   color-scheme: dark;
   text-align: left;
-  font-size: 15px;
+  font-size: 14px;
 }
 
 .jin-stock h2 {
@@ -38,6 +38,7 @@
 }
 
 .jin-stock select,
+.jin-stock input[type="text"],
 .jin-stock input[type="number"] {
   padding: 7px 10px;
   font: inherit;
@@ -49,6 +50,21 @@
 
 .jin-stock input[type="number"] {
   width: 100px;
+}
+
+/* 품목 ID 검색 */
+.jin-stock .jin-search {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.jin-stock input[type="text"] {
+  width: 130px;
+}
+
+.jin-stock input::placeholder {
+  color: #64748b;
 }
 
 .jin-stock input[type="checkbox"] {
@@ -73,14 +89,14 @@
 .jin-stock th,
 .jin-stock td {
   padding: 12px 14px;
-  text-align: center; /* 표 내용 전체 가운데 정렬 적용 */
+  text-align: left;
   border-bottom: 1px solid #22314f;
 }
 
 .jin-stock th {
   background: #172642;
   color: #94a3b8;
-  font-size: 15px;
+  font-size: 13px;
   font-weight: 600;
 }
 
@@ -93,7 +109,7 @@
 }
 
 .jin-stock .jin-num {
-  text-align: center; /* 숫자 칸도 가운데 정렬로 통일 */
+  text-align: right;
   font-variant-numeric: tabular-nums;
 }
 
@@ -112,7 +128,7 @@
   padding: 3px 10px;
   border: 1px solid;
   border-radius: 999px;
-  font-size: 15px;
+  font-size: 12px;
   font-weight: 600;
 }
 
@@ -131,7 +147,7 @@
 .jin-stock .jin-btn {
   padding: 6px 12px;
   font: inherit;
-  font-size: 15px;
+  font-size: 13px;
   color: #fff;
   background: #2563eb;
   border: 1px solid #2563eb;
@@ -196,4 +212,103 @@
 
 .jin-stock .jin-success {
   color: #86efac;
+}
+
+/* 리스트/그래프 전환 버튼 */
+.jin-stock .view-toggle-btn {
+  flex-shrink: 0;
+  height: 38px;
+  margin-left: auto;
+  padding: 0 16px;
+  font: inherit;
+  white-space: nowrap;
+  color: #e2e8f0;
+  background: #0b1324;
+  border: 1px solid #23304a;
+  border-radius: 8px;
+  cursor: pointer;
+  transition: all 0.18s ease;
+}
+
+.jin-stock .view-toggle-btn:hover {
+  background: #162238;
+  border-color: #3b82f6;
+}
+
+.jin-stock .view-toggle-btn.active {
+  color: #fff;
+  background: #2563eb;
+  border-color: #3b82f6;
+}
+
+/* 그래프 카드: 표 카드(.jin-table-wrap)와 같은 색 */
+.jin-stock .inventory-chart-card {
+  padding: 24px;
+  background: #111d35;
+  border: 1px solid #22314f;
+  border-radius: 10px;
+}
+
+.jin-stock .inventory-chart-title {
+  margin: 0 0 4px;
+  color: #f1f5f9;
+  font-size: 17px;
+  font-weight: 600;
+}
+
+.jin-stock .inventory-chart-subtitle {
+  margin: 0;
+  color: #94a3b8;
+  font-size: 13px;
+}
+
+.jin-stock .inventory-chart-empty {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 360px;
+  color: #94a3b8;
+}
+
+.jin-stock .inventory-chart-tooltip {
+  padding: 12px 14px;
+  white-space: nowrap;
+  background: #0b1221;
+  border: 1px solid #23304a;
+  border-radius: 8px;
+  box-shadow: 0 10px 25px rgba(0, 0, 0, 0.45);
+}
+
+.jin-stock .inventory-chart-tooltip-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  color: #f1f5f9;
+}
+
+.jin-stock .inventory-chart-tooltip-meta {
+  margin: 4px 0 8px;
+  color: #94a3b8;
+  font-size: 12px;
+}
+
+.jin-stock .inventory-chart-tooltip dl {
+  margin: 0;
+}
+
+.jin-stock .inventory-chart-tooltip dl > div {
+  display: flex;
+  justify-content: space-between;
+  gap: 24px;
+}
+
+.jin-stock .inventory-chart-tooltip dt {
+  color: #94a3b8;
+}
+
+.jin-stock .inventory-chart-tooltip dd {
+  margin: 0;
+  color: #e2e8f0;
+  font-variant-numeric: tabular-nums;
 }

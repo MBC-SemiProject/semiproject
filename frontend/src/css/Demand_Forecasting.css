@@ -25,7 +25,7 @@
 }
 
 .df-eyebrow {
-  font-size: 15px;
+  font-size: 11px;
   font-weight: 700;
   letter-spacing: 0.08em;
   color: #38bdf8;
@@ -46,7 +46,7 @@
 }
 
 .df-control-label {
-  font-size: 15px;
+  font-size: 12px;
   color: #94a3b8;
 }
 
@@ -56,7 +56,7 @@
   border: 1px solid #293b55;
   border-radius: 8px;
   padding: 9px 12px;
-  font-size: 15px;
+  font-size: 13px;
   font-weight: 600;
   cursor: pointer;
 }
@@ -67,7 +67,7 @@
   border: 1px solid #293b55;
   border-radius: 8px;
   padding: 9px 12px;
-  font-size: 15px;
+  font-size: 12px;
   font-weight: 700;
   cursor: pointer;
 }
@@ -84,7 +84,7 @@
   border: 1px solid #293b55;
   border-radius: 8px;
   padding: 9px 12px;
-  font-size: 15px;
+  font-size: 12px;
   font-weight: 700;
   cursor: pointer;
 }
@@ -134,7 +134,7 @@
   display: flex;
   align-items: center;
   gap: 8px;
-  font-size: 15px;
+  font-size: 12px;
   font-weight: 600;
   color: #6ee7b7;
   flex-wrap: wrap;
@@ -143,7 +143,7 @@
 .df-risk-badge {
   border-radius: 6px;
   padding: 1px 7px;
-  font-size: 15px;
+  font-size: 11px;
   font-weight: 700;
 }
 
@@ -192,12 +192,12 @@
 }
 
 .df-hero-metric-label {
-  font-size: 15px;
+  font-size: 11px;
   color: #94a3b8;
 }
 
 .df-hero-metric-value {
-  font-size: 15px;
+  font-size: 14px;
   font-weight: 700;
   color: #f8fafc;
   margin-top: 2px;
@@ -228,7 +228,7 @@
   border: 1px solid rgba(148, 163, 184, 0.16);
   border-radius: 8px;
   padding: 9px 14px;
-  font-size: 15px;
+  font-size: 12px;
   color: #e2e8f0;
 }
 
@@ -280,7 +280,7 @@
   border: 1px solid rgba(248, 113, 113, 0.4);
   border-radius: 6px;
   padding: 5px 9px;
-  font-size: 15px;
+  font-size: 11px;
   font-weight: 700;
   cursor: pointer;
 }
@@ -291,7 +291,7 @@
   border: 1px solid rgba(251, 191, 36, 0.4);
   border-radius: 6px;
   padding: 5px 9px;
-  font-size: 15px;
+  font-size: 11px;
   font-weight: 700;
   cursor: pointer;
 }
@@ -302,7 +302,7 @@
   border: 1px solid rgba(52, 211, 153, 0.4);
   border-radius: 6px;
   padding: 5px 9px;
-  font-size: 15px;
+  font-size: 11px;
   font-weight: 700;
   cursor: pointer;
 }
@@ -313,7 +313,7 @@
   border: 1px solid #334155;
   border-radius: 6px;
   padding: 5px 9px;
-  font-size: 15px;
+  font-size: 11px;
   font-weight: 700;
   cursor: pointer;
   display: inline-flex;
@@ -329,7 +329,7 @@
 
 .df-mini-input-label {
   display: block;
-  font-size: 15px;
+  font-size: 11px;
   color: #94a3b8;
   margin-bottom: 6px;
   white-space: nowrap;
@@ -345,7 +345,7 @@
   border: 1px solid #263852;
   background-color: #0f192b;
   color: #f8fafc;
-  font-size: 15px;
+  font-size: 13px;
   font-weight: 700;
 }
 
@@ -361,16 +361,11 @@
   color: #60a5fa;
 }
 
-/* 슬라이더 카드: 패널 남는 높이를 나눠서 채움 (하단 여백 제거) */
 .df-slider-card {
   background-color: #0f192b;
   border: 1px solid #1e2f4a;
   border-radius: 12px;
   padding: 15px 16px;
-  flex: 1;
-  display: flex;
-  flex-direction: column;
-  justify-content: center;
 }
 
 .df-slider-top-row {
@@ -381,7 +376,7 @@
 }
 
 .df-slider-label {
-  font-size: 15px;
+  font-size: 14px;
   font-weight: 700;
   color: #f8fafc;
 }
@@ -392,7 +387,7 @@
   border: 1px solid rgba(16, 185, 129, 0.35);
   border-radius: 6px;
   padding: 3px 9px;
-  font-size: 15px;
+  font-size: 12px;
   font-weight: 700;
 }
 
@@ -402,7 +397,7 @@
   border: 1px solid rgba(59, 130, 246, 0.38);
   border-radius: 6px;
   padding: 3px 9px;
-  font-size: 15px;
+  font-size: 12px;
   font-weight: 700;
 }
 
@@ -416,7 +411,7 @@
   display: flex;
   justify-content: space-between;
   margin-top: 6px;
-  font-size: 15px;
+  font-size: 11px;
   color: #64748b;
 }
 
@@ -448,7 +443,7 @@
   align-self: flex-start;
   background-color: rgba(2, 6, 23, 0.25);
   color: #ecfdf5;
-  font-size: 15px;
+  font-size: 11px;
   font-weight: 700;
   letter-spacing: 0.06em;
   padding: 4px 10px;
@@ -461,7 +456,7 @@
   border: 1px solid rgba(255, 255, 255, 0.22);
   border-radius: 6px;
   padding: 3px 9px;
-  font-size: 15px;
+  font-size: 11px;
   font-weight: 700;
 }
 
@@ -474,7 +469,7 @@
 }
 
 .df-order-title {
-  font-size: 15px;
+  font-size: 14px;
   font-weight: 600;
   color: #d1fae5;
 }
@@ -499,7 +494,7 @@
 }
 
 .df-order-cost-text {
-  font-size: 15px;
+  font-size: 13px;
   color: #a7f3d0;
 }
 
@@ -511,7 +506,7 @@
   border: 1px solid rgba(255, 255, 255, 0.12);
   border-radius: 10px;
   padding: 12px 16px;
-  font-size: 15px;
+  font-size: 14px;
   font-weight: 700;
   display: flex;
   align-items: center;
@@ -521,7 +516,7 @@
 }
 
 .df-order-notice {
-  font-size: 15px;
+  font-size: 12px;
   color: #ecfdf5;
   background-color: rgba(2, 6, 23, 0.3);
   padding: 8px 12px;
@@ -554,7 +549,7 @@
 }
 
 .df-card-sub-note {
-  font-size: 15px;
+  font-size: 12px;
   color: #94a3b8;
 }
 
@@ -589,7 +584,7 @@
 .df-trend-table {
   width: 100%;
   border-collapse: collapse;
-  font-size: 15px;
+  font-size: 13px;
 }
 
 .df-th {
@@ -597,14 +592,13 @@
   color: #94a3b8;
   font-weight: 700;
   padding: 10px 14px;
-  text-align: center;
+  text-align: left;
   border-bottom: 1px solid #1e2f4a;
   white-space: nowrap;
 }
 
 .df-td {
   padding: 9px 14px;
-  text-align: center;
   border-bottom: 1px solid rgba(30, 47, 74, 0.55);
   color: #e2e8f0;
   white-space: nowrap;
@@ -618,7 +612,7 @@
   display: inline-block;
   border-radius: 5px;
   padding: 2px 8px;
-  font-size: 15px;
+  font-size: 11px;
   font-weight: 700;
 }
 
