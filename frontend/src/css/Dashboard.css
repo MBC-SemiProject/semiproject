@@ -1,0 +1,136 @@
+/* Dashboard 전용 스타일. 다른 화면에 번지지 않도록 모두 .jin-dashboard 아래로 한정 */
+.jin-dashboard {
+  flex-grow: 1;
+  box-sizing: border-box;
+  padding: 32px 24px;
+  background: #0b1426;
+  color: #cbd5e1;
+  color-scheme: dark;
+  text-align: left;
+  font-size: 15px;
+}
+
+.jin-dashboard h1 {
+  font-size: 32px;
+  font-weight: 800;
+  margin: 8px 0;
+  color: #f1f5f9;
+}
+
+.jin-dashboard h2 {
+  margin: 0 0 18px;
+  color: #f1f5f9;
+}
+
+.jin-dashboard h3 {
+  font-size: 17px;
+  margin-bottom: 16px;
+  color: #f1f5f9;
+}
+
+.jin-dashboard .jin-section {
+  background: #161616;
+  border: 1px solid #333;
+  border-radius: 15px;
+  padding: 24px;
+  margin-bottom: 25px;
+}
+
+.jin-dashboard .jin-control {
+  padding: 12px 14px;
+  border: 1px solid #444;
+  border-radius: 9px;
+  font-size: 15px;
+  background: #161616;
+  color: #f3f4f6;
+}
+
+.jin-dashboard .jin-btn {
+  padding: 12px 22px;
+  border: 1px solid #444;
+  border-radius: 9px;
+  background: #161616;
+  color: #ddd;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.jin-dashboard .jin-btn-primary {
+  border: 0;
+  background: #2563eb;
+  color: #fff;
+}
+
+.jin-dashboard .jin-btn-primary:hover:not(:disabled) {
+  background: #1d4ed8;
+}
+
+.jin-dashboard .jin-btn:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+.jin-dashboard .jin-box {
+  background: #171f30;
+  border: 1px solid #293c5e;
+  color: #bfdbfe;
+  border-radius: 9px;
+  padding: 14px;
+  margin-bottom: 18px;
+  font-size: 15px;
+}
+
+.jin-dashboard .jin-box-error {
+  background: #2b1515;
+  border-color: #6b2626;
+  color: #fca5a5;
+  white-space: pre-wrap;
+}
+
+/* 대시보드 테이블 레이아웃 및 셀 가운데 정렬 */
+.jin-dashboard .jin-table-wrap {
+  width: 100%;
+  overflow-x: auto;
+  background: #111d35;
+  border: 1px solid #22314f;
+  border-radius: 10px;
+}
+
+.jin-dashboard table {
+  width: 100%;
+  min-width: 1060px;
+  border-collapse: collapse;
+  white-space: nowrap;
+  font-size: 15px;
+}
+
+.jin-dashboard th,
+.jin-dashboard td {
+  padding: 13px 12px;
+  text-align: center !important; /* 모든 표 내용(헤더 및 데이터) 가운데 정렬 강제 적용 */
+  border-bottom: 1px solid #333;
+}
+
+.jin-dashboard th {
+  background: #252525;
+  color: #b0b0b0;
+  font-size: 15px;
+  font-weight: 600;
+}
+
+.jin-dashboard td {
+  color: #e5e7eb;
+}
+
+.jin-dashboard tbody tr:last-child > td {
+  border-bottom: none;
+}
+
+.jin-dashboard tbody tr:hover > td {
+  background: #16233f;
+}
+
+.jin-dashboard :is(select, input, button):focus-visible {
+  outline: 2px solid #60a5fa;
+  outline-offset: 2px;
+}

@@ -66,7 +66,7 @@
 
 .inv-tx-subtitle {
   margin: 2px 0 0;
-  font-size: 12px;
+  font-size: 15px;
   color: #94a3b8;
 }
 
@@ -89,7 +89,7 @@
 }
 
 .inv-tx-label {
-  font-size: 12px;
+  font-size: 15px;
   font-weight: 600;
   color: #cbd5e1;
 }
@@ -103,7 +103,7 @@
   border: 1px solid #263852;
   border-radius: 8px;
   padding: 10px 12px;
-  font-size: 13px;
+  font-size: 15px;
 }
 
 .inv-tx-input:focus,
@@ -120,7 +120,7 @@
   border: none;
   border-radius: 10px;
   padding: 12px 16px;
-  font-size: 14px;
+  font-size: 15px;
   font-weight: 700;
   display: inline-flex;
   align-items: center;
@@ -134,7 +134,7 @@
 }
 
 .inv-tx-feedback {
-  font-size: 12px;
+  font-size: 15px;
   padding: 9px 12px;
   border-radius: 8px;
 }
@@ -164,7 +164,7 @@
 .inv-tx-table {
   width: 100%;
   border-collapse: collapse;
-  font-size: 13px;
+  font-size: 15px;
   table-layout: fixed; /* 열 너비를 고정 */
 }
 
@@ -182,10 +182,10 @@
 .inv-tx-table th:nth-child(6),
 .inv-tx-table td:nth-child(6) { width: 14%; }  /* 담당자 */
 
-/* 특정 열만 가운데 정렬하고 싶을 때 (헤더/본문 같이 지정) */
+/* 기본은 전체 가운데 정렬. 특정 열만 왼쪽 정렬하고 싶을 때 (헤더/본문 같이 지정) */
 /*
-.inv-tx-table th:nth-child(4),
-.inv-tx-table td:nth-child(4) { text-align: center; }
+.inv-tx-table th:nth-child(2),
+.inv-tx-table td:nth-child(2) { text-align: left; }
 */
 
 .inv-tx-th {
@@ -193,14 +193,14 @@
   color: #94a3b8;
   font-weight: 700;
   padding: 10px 12px;
-  text-align: left;
+  text-align: center;
   border-bottom: 1px solid #1e2f4a;
   white-space: nowrap;
 }
 
 .inv-tx-td {
   padding: 10px 12px;
-  text-align: left; /* 헤더와 동일하게 */
+  text-align: center; /* 헤더와 동일하게 */
   border-bottom: 1px solid rgba(30, 47, 74, 0.55);
   color: #e2e8f0;
   white-space: nowrap;
@@ -212,7 +212,7 @@
   display: inline-block;
   border-radius: 6px;
   padding: 2px 8px;
-  font-size: 11px;
+  font-size: 15px;
   font-weight: 700;
 }
 

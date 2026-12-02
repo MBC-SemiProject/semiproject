@@ -19,13 +19,15 @@ const TYPE_DISPLAY_LABELS = {
   ADJUST: "재고 조정 (ADJUST)",
 };
 
+// 입출고 카드 입력창 크기 (카드 하단 공백을 줄이기 위해 기본보다 크게)
+const TX_FIELD_STYLE = { padding: "14px 12px", fontSize: "14px" };
+
 export default function InventoryManagementHub({
   currentUserName,
   currentUserId,
   onAfterSubmit,
 }) {
-
-  // --- [0] 로그인한 사용자 정보  ---
+  // --- [0] 로그인한 사용자 정보 (props를 직접 사용, 화면에서 수정 불가) ---
   const loginUserId = Number(currentUserId);
   const hasLoginUser = Number.isFinite(loginUserId) && loginUserId > 0;
 
@@ -66,7 +68,6 @@ export default function InventoryManagementHub({
   const [feedback, setFeedback] = useState(null);
 
   const [searchQuery, setSearchQuery] = useState("");
-  const [searchAllCategories, setSearchAllCategories] = useState(false);
 
   const loadData = useCallback(async ({ resetInputs = false } = {}) => {
     setLoading(true);
@@ -97,7 +98,6 @@ export default function InventoryManagementHub({
         setTypeFilter("ALL");
         setSelectedCategory(ALL_CATEGORIES);
         setSearchQuery("");
-        setSearchAllCategories(false);
         const sortedAll = [...itemsData].sort(
           (a, b) =>
             (Number(b.stock_level) || 0) - (Number(a.stock_level) || 0) ||
@@ -234,7 +234,7 @@ export default function InventoryManagementHub({
   const searchResults = useMemo(() => {
     const q = searchQuery.trim().toLowerCase();
     const pool =
-      searchAllCategories || selectedCategory === ALL_CATEGORIES
+      selectedCategory === ALL_CATEGORIES
         ? items
         : items.filter((item) => (item.category || "General") === selectedCategory);
 
@@ -259,7 +259,7 @@ export default function InventoryManagementHub({
         return idMatch || catMatch;
       })
       .slice(0, 30);
-  }, [items, searchQuery, searchAllCategories, selectedCategory]);
+  }, [items, searchQuery, selectedCategory]);
 
   useEffect(() => {
     if (!searchQuery.trim()) return;
@@ -283,14 +283,6 @@ export default function InventoryManagementHub({
   }, [selectedItem, top10CategoryItems]);
 
   const currentStock = selectedItem ? Number(selectedItem.stock_level) || 0 : 0;
-  const rawSafetyStock =
-    selectedItem?.safety_stock ?? selectedItem?.min_stock ?? null;
-  const hasSafetyStock =
-    rawSafetyStock !== null &&
-    rawSafetyStock !== undefined &&
-    Number.isFinite(Number(rawSafetyStock));
-  const safetyStock = hasSafetyStock ? Number(rawSafetyStock) : null;
-
   const stockStatus = useMemo(() => {
     if (!selectedItem) return null;
     if (currentStock <= 0) {
@@ -301,21 +293,13 @@ export default function InventoryManagementHub({
         border: "rgba(248, 113, 113, 0.45)",
       };
     }
-    if (hasSafetyStock && currentStock < safetyStock) {
-      return {
-        label: "안전재고 부족",
-        bg: "rgba(251, 191, 36, 0.16)",
-        color: "#fbbf24",
-        border: "rgba(251, 191, 36, 0.45)",
-      };
-    }
     return {
       label: "정상",
       bg: "rgba(52, 211, 153, 0.16)",
       color: "#34d399",
       border: "rgba(52, 211, 153, 0.45)",
     };
-  }, [selectedItem, currentStock, hasSafetyStock, safetyStock]);
+  }, [selectedItem, currentStock]);
 
   const numericQuantity = Number(quantity);
   const isOutExceeded =
@@ -323,15 +307,6 @@ export default function InventoryManagementHub({
     transactionType === "OUT" &&
     Number.isFinite(numericQuantity) &&
     numericQuantity > currentStock;
-
-  const previewStock = useMemo(() => {
-    if (!selectedItem) return null;
-    if (!Number.isFinite(numericQuantity) || numericQuantity <= 0) return currentStock;
-
-    if (transactionType === "IN") return currentStock + numericQuantity;
-    if (transactionType === "OUT") return currentStock - numericQuantity;
-    return numericQuantity;
-  }, [selectedItem, currentStock, numericQuantity, transactionType]);
 
   const filteredTransactions = useMemo(() => {
     const base =
@@ -360,13 +335,6 @@ export default function InventoryManagementHub({
   const handleSelectSearchedItem = (targetItem) => {
     if (!targetItem) return;
     setItemId(targetItem.item_id);
-    if (
-      !searchAllCategories &&
-      selectedCategory !== ALL_CATEGORIES &&
-      (targetItem.category || "General") !== selectedCategory
-    ) {
-      setSelectedCategory(targetItem.category || "General");
-    }
   };
 
   const handleTransactionSubmit = async (e) => {
@@ -548,30 +516,12 @@ export default function InventoryManagementHub({
               style={{
                 display: "flex",
                 alignItems: "center",
-                justifyContent: "space-between",
-                gap: "8px",
-                flexWrap: "wrap",
+                justifyContent: "flex-end",
                 marginBottom: "10px",
                 fontSize: "0.78rem",
                 color: "#94a3b8",
               }}
             >
-              <label
-                style={{
-                  display: "inline-flex",
-                  alignItems: "center",
-                  gap: "6px",
-                  cursor: "pointer",
-                }}
-              >
-                <input
-                  type="checkbox"
-                  checked={searchAllCategories || selectedCategory === ALL_CATEGORIES}
-                  disabled={selectedCategory === ALL_CATEGORIES}
-                  onChange={(e) => setSearchAllCategories(e.target.checked)}
-                />
-                <span>전체 카테고리에서 검색</span>
-              </label>
               <span>
                 {searchQuery.trim()
                   ? `검색 결과 ${searchResults.length}건`
@@ -580,15 +530,16 @@ export default function InventoryManagementHub({
             </div>
           </div>
 
+          <div style={{ flex: 1, position: "relative", minHeight: "270px", marginTop: "4px" }}>
           <div
             style={{
-              maxHeight: "270px",
+              position: "absolute",
+              inset: 0,
               overflowY: "auto",
               display: "flex",
               flexDirection: "column",
               gap: "6px",
               paddingRight: "2px",
-              marginTop: "4px",
             }}
           >
             {loading ? (
@@ -648,11 +599,12 @@ export default function InventoryManagementHub({
               })
             )}
           </div>
+          </div>
         </section>
 
         {/* 2. 입출고 및 재고 조정 카드 (담당자는 로그인 사용자로 자동 지정) */}
         <section className="inv-tx-card" style={{ height: "100%", justifyContent: "space-between" }}>
-          <div>
+          <div style={{ flex: 1, display: "flex", flexDirection: "column" }}>
             <div className="inv-tx-header" style={{ marginBottom: "12px" }}>
               <div className="inv-tx-icon-box">
                 <ArrowLeftRight size={19} />
@@ -682,7 +634,7 @@ export default function InventoryManagementHub({
               </button>
             </div>
 
-            <form className="inv-tx-form" onSubmit={handleTransactionSubmit} noValidate style={{ gap: "10px" }}>
+            <form className="inv-tx-form" onSubmit={handleTransactionSubmit} noValidate style={{ flex: 1, gap: "10px", justifyContent: "space-between" }}>
               {/* 담당자: 로그인 사용자 (읽기 전용) */}
               <div
                 style={{
@@ -714,7 +666,7 @@ export default function InventoryManagementHub({
                   </label>
                   <select
                     id="tx-category-select"
-                    className="inv-tx-select"
+                    className="inv-tx-select" style={TX_FIELD_STYLE}
                     value={selectedCategory}
                     onChange={(e) => setSelectedCategory(e.target.value)}
                     disabled={loading || categories.length === 0}
@@ -740,7 +692,7 @@ export default function InventoryManagementHub({
                   </label>
                   <select
                     id="tx-item-select"
-                    className="inv-tx-select"
+                    className="inv-tx-select" style={TX_FIELD_STYLE}
                     value={selectedItem?.item_id || ""}
                     onChange={(e) => setItemId(e.target.value)}
                     disabled={loading || (top10CategoryItems.length === 0 && !selectedItem)}
@@ -805,7 +757,7 @@ export default function InventoryManagementHub({
                   </label>
                   <select
                     id="tx-type-select"
-                    className="inv-tx-select"
+                    className="inv-tx-select" style={TX_FIELD_STYLE}
                     value={transactionType}
                     onChange={(e) => setTransactionType(e.target.value)}
                   >
@@ -824,7 +776,7 @@ export default function InventoryManagementHub({
                     type="number"
                     min={0}
                     step={1}
-                    className="inv-tx-input"
+                    className="inv-tx-input" style={TX_FIELD_STYLE}
                     value={quantity}
                     onFocus={() => {
                       if (quantity === 0) setQuantity('');
@@ -844,7 +796,7 @@ export default function InventoryManagementHub({
                 <input
                   id="tx-memo-input"
                   type="text"
-                  className="inv-tx-input"
+                  className="inv-tx-input" style={TX_FIELD_STYLE}
                   placeholder="예: B2B 정기 거래처 출고"
                   value={memo}
                   onChange={(e) => {
@@ -1113,7 +1065,7 @@ export default function InventoryManagementHub({
                 ) : (
                   filteredTransactions.map((row, index) => (
                     <tr key={row.transaction_id ?? index}>
-                      <td className="inv-tx-td">#{index + 1}</td>
+                      <td className="inv-tx-td">{index + 1}</td>
                       <td className="inv-tx-td">
                         <strong>{formatItemWithCategory(row)}</strong>
                       </td>
