@@ -81,6 +81,16 @@ export default function InventoryManagementHub({
 
   const [searchQuery, setSearchQuery] = useState("");
 
+  useEffect(() => {
+    if (!poStatusFeedback) return;
+
+    const timer = setTimeout(() => {
+      setPoStatusFeedback(null);
+    }, 30000);
+
+    return () => clearTimeout(timer);
+  }, [poStatusFeedback]);
+
   const loadData = useCallback(async ({ resetInputs = false } = {}) => {
     setLoading(true);
     try {
