@@ -191,7 +191,7 @@ function Sales() {
                 <div className="panel-card">
                     <div className="panel-header">
                         <div>
-                            <h3 className="panel-title">월별 재무 정산 내역 (monthly_financial_stats)</h3>
+                            <h3 className="panel-title">월별 재무 정산 내역</h3>
                             <p className="panel-subtitle">월별 총 매출, 보관 비용, 핸들링 비용 및 순수익 스냅샷</p>
                         </div>
 

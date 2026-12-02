@@ -23,8 +23,8 @@ const METRIC_LABEL_MAP = {
 const API_BASE_URL = "http://127.0.0.1:8000";
 
 export default function CategoryTopItemsSection() {
-  const [selectedCategory, setSelectedCategory] = useState("Pharma");
-  const [metric, setMetric] = useState("avg_forecast_7d");
+  const [selectedCategory, setSelectedCategory] = useState("Electronics");
+  const [metric, setMetric] = useState("avg_std_dev");
   const [items, setItems] = useState([]);
   const [loading, setLoading] = useState(false);
   const [errorMsg, setErrorMsg] = useState("");
@@ -110,7 +110,6 @@ export default function CategoryTopItemsSection() {
               color: "#94a3b8",
             }}
           >
-            5개 카테고리 중 하나를 선택하면 해당 카테고리의 상위 10개 품목이 표시됩니다.
           </p>
         </div>
 
@@ -169,7 +168,10 @@ export default function CategoryTopItemsSection() {
           <select
             id="category-select"
             value={selectedCategory}
-            onChange={(e) => setSelectedCategory(e.target.value)}
+            onChange={(e) => {
+              setSelectedCategory(e.target.value);
+              setMetric("avg_std_dev");
+            }}
             style={{
               backgroundColor: "#020617",
               color: "#ffffff",
