@@ -288,6 +288,11 @@ class PurchaseOrderCreate(BaseModel):
     expected_date: date | None = None
 
 
+class PurchaseOrderStatusUpdate(BaseModel):
+    status: str = Field(..., min_length=1)
+    user_id: int | None = None
+
+
 @router.get("/api/transactions/purchase-orders")
 def list_purchase_orders(db: Session = Depends(get_db)):
     try:
@@ -384,4 +389,148 @@ def create_purchase_order(payload: PurchaseOrderCreate, db: Session = Depends(ge
         raise HTTPException(
             status_code=500,
             detail=f"발주 요청 등록 중 오류가 발생했습니다: {exc}",
+        )
+
+
+@router.patch("/api/transactions/purchase-orders/{order_id}/status")
+def update_purchase_order_status(
+    order_id: int,
+    payload: PurchaseOrderStatusUpdate,
+    db: Session = Depends(get_db),
+):
+    next_status = payload.status.strip().upper()
+    if next_status not in {"PENDING", "APPROVED", "COMPLETED"}:
+        raise HTTPException(
+            status_code=400,
+            detail="status는 PENDING, APPROVED, COMPLETED 중 하나여야 합니다.",
+        )
+
+    try:
+        po_row = db.execute(
+            text("""
+                SELECT
+                    po.order_id,
+                    po.item_id,
+                    COALESCE(i.category, 'General') AS category,
+                    po.user_id,
+                    po.requested_quantity,
+                    po.status
+                FROM purchase_orders po
+                LEFT JOIN items i ON po.item_id = i.item_id
+                WHERE po.order_id = :order_id
+                FOR UPDATE
+            """),
+            {"order_id": order_id},
+        ).mappings().first()
+
+        if not po_row:
+            raise HTTPException(
+                status_code=404,
+                detail=f"발주 요청(order_id={order_id})을 찾을 수 없습니다.",
+            )
+
+        prev_status = str(po_row["status"] or "PENDING").upper()
+        item_id = po_row["item_id"]
+        req_qty = int(po_row["requested_quantity"] or 0)
+
+        db.execute(
+            text("""
+                UPDATE purchase_orders
+                SET status = :status
+                WHERE order_id = :order_id
+            """),
+            {
+                "status": next_status,
+                "order_id": order_id,
+            },
+        )
+
+        updated_stock = None
+        new_transaction = None
+
+        if next_status == "COMPLETED" and prev_status != "COMPLETED":
+            inv_row = db.execute(
+                text("""
+                    SELECT stock_level
+                    FROM item_inventory_status
+                    WHERE item_id = :item_id
+                    FOR UPDATE
+                """),
+                {"item_id": item_id},
+            ).mappings().first()
+
+            if not inv_row:
+                raise HTTPException(
+                    status_code=404,
+                    detail=f"품목({item_id})의 재고 정보를 찾을 수 없습니다.",
+                )
+
+            current_stock = int(inv_row["stock_level"] or 0)
+            updated_stock = current_stock + req_qty
+
+            db.execute(
+                text("""
+                    UPDATE item_inventory_status
+                    SET stock_level = :stock_level
+                    WHERE item_id = :item_id
+                """),
+                {
+                    "stock_level": updated_stock,
+                    "item_id": item_id,
+                },
+            )
+
+            actor_user_id = payload.user_id or po_row["user_id"]
+            user_name = None
+            if actor_user_id:
+                user_name = db.execute(
+                    text("SELECT name FROM users WHERE user_id = :user_id"),
+                    {"user_id": actor_user_id},
+                ).scalar()
+
+            memo_text = f"발주 PO-{order_id} 입고 완료"
+            db.execute(
+                text("""
+                    INSERT INTO inventory_transactions
+                        (item_id, transaction_type, quantity, memo, user_id)
+                    VALUES
+                        (:item_id, 'IN', :quantity, :memo, :user_id)
+                """),
+                {
+                    "item_id": item_id,
+                    "quantity": req_qty,
+                    "memo": memo_text,
+                    "user_id": actor_user_id,
+                },
+            )
+            tx_id = db.execute(text("SELECT LAST_INSERT_ID()")).scalar()
+
+            new_transaction = {
+                "transaction_id": tx_id,
+                "item_id": item_id,
+                "category": po_row["category"],
+                "transaction_type": "IN",
+                "quantity": req_qty,
+                "memo": memo_text,
+                "user_id": actor_user_id,
+                "user_name": user_name,
+            }
+
+        db.commit()
+
+        return {
+            "order_id": order_id,
+            "item_id": item_id,
+            "status": next_status,
+            "updated_stock": updated_stock,
+            "new_transaction": new_transaction,
+        }
+    except HTTPException:
+        db.rollback()
+        raise
+    except Exception as exc:
+        db.rollback()
+        raise HTTPException(
+            status_code=500,
+            detail=f"발주 상태 변경 중 오류가 발생했습니다: {exc}",
         )
