@@ -1,3 +1,4 @@
+from datetime import date
 from fastapi import APIRouter, Depends, HTTPException
 from pydantic import BaseModel, Field
 from sqlalchemy import text
@@ -7,6 +8,7 @@ from db import get_db
 # 라우터 통합 설정
 router = APIRouter(tags=["Items & Transactions"])
 
+
 # ==========================================
 # 1. 품목 등록 관련 스키마 및 엔드포인트
 # ==========================================
@@ -15,13 +17,14 @@ class ItemCreateSchema(BaseModel):
     item_id: str
     category: str
     zone: str
-    storage_location_id: str = None
+    storage_location_id: str | None = None
     unit_price: float
     holding_cost_per_unit_day: float = 0.0
     handling_cost_per_unit: float = 0.0
     stock_level: int = 0
     reorder_point: int = 0
     lead_time_days: int = 0
+
 
 @router.get("/api/items/")
 def get_all_items(db: Session = Depends(get_db)):
@@ -47,18 +50,30 @@ def get_all_items(db: Session = Depends(get_db)):
     except Exception as e:
         raise HTTPException(status_code=500, detail=str(e))
 
+
 @router.post("/api/items/")
 def create_new_item(data: ItemCreateSchema, db: Session = Depends(get_db)):
     try:
-        existing_item = db.execute(text("SELECT item_id FROM items WHERE item_id = :item_id"), {"item_id": data.item_id}).fetchone()
-        
-        if existing_item:
-            raise HTTPException(status_code=400, detail=f"이미 존재하는 품목 ID ({data.item_id}) 입니다.")
+        existing_item = db.execute(
+            text("SELECT item_id FROM items WHERE item_id = :item_id"),
+            {"item_id": data.item_id},
+        ).fetchone()
 
-        # 상품 테이블 INSERT
+        if existing_item:
+            raise HTTPException(
+                status_code=400,
+                detail=f"이미 존재하는 품목 ID ({data.item_id}) 입니다.",
+            )
+
         db.execute(text("""
-            INSERT INTO items (item_id, category, zone, storage_location_id, unit_price, holding_cost_per_unit_day, handling_cost_per_unit, last_restock_date)
-            VALUES (:item_id, :category, :zone, :storage_location_id, :unit_price, :holding_cost_per_unit_day, :handling_cost_per_unit, CURDATE())
+            INSERT INTO items (
+                item_id, category, zone, storage_location_id,
+                unit_price, holding_cost_per_unit_day, handling_cost_per_unit, last_restock_date
+            )
+            VALUES (
+                :item_id, :category, :zone, :storage_location_id,
+                :unit_price, :holding_cost_per_unit_day, :handling_cost_per_unit, CURDATE()
+            )
         """), {
             "item_id": data.item_id,
             "category": data.category,
@@ -66,31 +81,40 @@ def create_new_item(data: ItemCreateSchema, db: Session = Depends(get_db)):
             "storage_location_id": data.storage_location_id,
             "unit_price": data.unit_price,
             "holding_cost_per_unit_day": data.holding_cost_per_unit_day,
-            "handling_cost_per_unit": data.handling_cost_per_unit
+            "handling_cost_per_unit": data.handling_cost_per_unit,
         })
 
-        # 실시간 재고 및 운영 상태 INSERT
         db.execute(text("""
-            INSERT INTO item_inventory_status (item_id, stock_level, reorder_point, lead_time_days, days_of_cover)
-            VALUES (:item_id, :stock_level, :reorder_point, :lead_time_days, 0)
+            INSERT INTO item_inventory_status (
+                item_id, stock_level, reorder_point, lead_time_days, days_of_cover
+            )
+            VALUES (
+                :item_id, :stock_level, :reorder_point, :lead_time_days, 0
+            )
         """), {
             "item_id": data.item_id,
             "stock_level": data.stock_level,
             "reorder_point": data.reorder_point,
-            "lead_time_days": data.lead_time_days
+            "lead_time_days": data.lead_time_days,
         })
 
-        # 예측 및 성능 지표 INSERT
         db.execute(text("""
-            INSERT INTO item_predictions (item_id, daily_demand, demand_std_dev, item_popularity_score, forecasted_demand_next_7d, cluster, layout_efficiency_score, kpi_score)
-            VALUES (:item_id, 0, 0, 0, 0, 0, 0, 0)
+            INSERT INTO item_predictions (
+                item_id, daily_demand, demand_std_dev, item_popularity_score,
+                forecasted_demand_next_7d, cluster, layout_efficiency_score, kpi_score
+            )
+            VALUES (
+                :item_id, 0, 0, 0, 0, 0, 0, 0
+            )
         """), {
-            "item_id": data.item_id
+            "item_id": data.item_id,
         })
 
         db.commit()
-        
         return {"status": "success", "message": f"물품 {data.item_id}가 성공적으로 등록되었습니다."}
+    except HTTPException:
+        db.rollback()
+        raise
     except Exception as e:
         db.rollback()
         raise HTTPException(status_code=400, detail=str(e))
@@ -105,7 +129,7 @@ class TransactionCreate(BaseModel):
     transaction_type: str = Field(..., min_length=1)
     quantity: int = Field(..., gt=0)
     memo: str = Field(..., min_length=1)
-    user_id: int = Field(..., gt=0)  # 로그인한 사용자 ID (필수)
+    user_id: int = Field(..., gt=0)
 
 
 @router.get("/api/transactions/items")
@@ -158,7 +182,6 @@ def create_transaction(payload: TransactionCreate, db: Session = Depends(get_db)
         raise HTTPException(status_code=400, detail="입력란을 작성하세요.")
 
     try:
-        # 로그인 사용자 확인 (존재하지 않는 user_id는 거부)
         user_name = db.execute(
             text("SELECT name FROM users WHERE user_id = :user_id"),
             {"user_id": payload.user_id},
@@ -251,4 +274,114 @@ def create_transaction(payload: TransactionCreate, db: Session = Depends(get_db)
         raise HTTPException(
             status_code=500,
             detail=f"입출고 처리 중 오류가 발생했습니다: {exc}",
+        )
+
+
+# ==========================================
+# 3. 발주 요청 (purchase_orders) 스키마 및 엔드포인트
+# ==========================================
+
+class PurchaseOrderCreate(BaseModel):
+    item_id: str = Field(..., min_length=1)
+    requested_quantity: int = Field(..., gt=0)
+    user_id: int = Field(..., gt=0)
+    expected_date: date | None = None
+
+
+@router.get("/api/transactions/purchase-orders")
+def list_purchase_orders(db: Session = Depends(get_db)):
+    try:
+        stmt = text("""
+            SELECT
+                po.order_id,
+                po.item_id,
+                COALESCE(i.category, 'General') AS category,
+                po.user_id,
+                u.name AS user_name,
+                po.requested_quantity,
+                po.status,
+                po.expected_date,
+                po.created_at
+            FROM purchase_orders po
+            LEFT JOIN items i ON po.item_id = i.item_id
+            LEFT JOIN users u ON po.user_id = u.user_id
+            ORDER BY po.created_at DESC, po.order_id DESC
+            LIMIT 100
+        """)
+        rows = db.execute(stmt).mappings().all()
+        return [dict(row) for row in rows]
+    except Exception as exc:
+        raise HTTPException(
+            status_code=500,
+            detail=f"발주 요청 내역을 불러오지 못했습니다: {exc}",
+        )
+
+
+@router.post("/api/transactions/purchase-orders")
+def create_purchase_order(payload: PurchaseOrderCreate, db: Session = Depends(get_db)):
+    try:
+        user_name = db.execute(
+            text("SELECT name FROM users WHERE user_id = :user_id"),
+            {"user_id": payload.user_id},
+        ).scalar()
+
+        if user_name is None:
+            raise HTTPException(
+                status_code=400,
+                detail=f"존재하지 않는 사용자(user_id={payload.user_id}) 입니다.",
+            )
+
+        item_row = db.execute(
+            text("""
+                SELECT i.item_id, COALESCE(i.category, 'General') AS category
+                FROM items i
+                WHERE i.item_id = :item_id
+            """),
+            {"item_id": payload.item_id.strip()},
+        ).mappings().first()
+
+        if not item_row:
+            raise HTTPException(
+                status_code=404,
+                detail=f"품목({payload.item_id})을 찾을 수 없습니다.",
+            )
+
+        db.execute(
+            text("""
+                INSERT INTO purchase_orders (
+                    item_id, user_id, requested_quantity, status, expected_date
+                )
+                VALUES (
+                    :item_id, :user_id, :requested_quantity, 'PENDING', :expected_date
+                )
+            """),
+            {
+                "item_id": item_row["item_id"],
+                "user_id": payload.user_id,
+                "requested_quantity": payload.requested_quantity,
+                "expected_date": payload.expected_date,
+            },
+        )
+
+        order_id = db.execute(text("SELECT LAST_INSERT_ID()")).scalar()
+        db.commit()
+
+        return {
+            "order_id": order_id,
+            "item_id": item_row["item_id"],
+            "category": item_row["category"],
+            "user_id": payload.user_id,
+            "user_name": user_name,
+            "requested_quantity": payload.requested_quantity,
+            "status": "PENDING",
+            "expected_date": str(payload.expected_date) if payload.expected_date else None,
+        }
+    except HTTPException:
+        db.rollback()
+        raise
+    except Exception as exc:
+        db.rollback()
+        raise HTTPException(
+            status_code=500,
+            detail=f"발주 요청 등록 중 오류가 발생했습니다: {exc}",
         )

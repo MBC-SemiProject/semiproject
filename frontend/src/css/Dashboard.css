@@ -1,4 +1,3 @@
-/* Dashboard 전용 스타일. 다른 화면에 번지지 않도록 모두 .jin-dashboard 아래로 한정 */
 .jin-dashboard {
   flex-grow: 1;
   box-sizing: border-box;
