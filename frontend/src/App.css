@@ -1,213 +1,61 @@
-.counter {
-  font-size: 16px;
-  padding: 5px 10px;
-  border-radius: 5px;
-  color: var(--accent);
-  background: var(--accent-bg);
-  border: 2px solid transparent;
-  transition: border-color 0.3s;
-  margin-bottom: 24px;
-
-  &:hover {
-    border-color: var(--accent-border);
-  }
-  &:focus-visible {
-    outline: 2px solid var(--accent);
-    outline-offset: 2px;
-  }
-}
-
-.hero {
-  position: relative;
-
-  .base,
-  .framework,
-  .vite {
-    inset-inline: 0;
-    margin: 0 auto;
-  }
-
-  .base {
-    width: 170px;
-    position: relative;
-    z-index: 0;
-  }
-
-  .framework,
-  .vite {
-    position: absolute;
-  }
-
-  .framework {
-    z-index: 1;
-    top: 34px;
-    height: 28px;
-    transform: perspective(2000px) rotateZ(300deg) rotateX(44deg) rotateY(39deg)
-      scale(1.4);
-  }
-
-  .vite {
-    z-index: 0;
-    top: 107px;
-    height: 26px;
-    width: auto;
-    transform: perspective(2000px) rotateZ(300deg) rotateX(40deg) rotateY(39deg)
-      scale(0.8);
-  }
-}
-
-#center {
-  display: flex;
-  flex-direction: column;
-  gap: 25px;
-  place-content: center;
-  place-items: center;
-  flex-grow: 1;
-
-  @media (max-width: 1024px) {
-    padding: 32px 20px 24px;
-    gap: 18px;
-  }
-}
-
-#next-steps {
-  display: flex;
-  border-top: 1px solid var(--border);
-  text-align: left;
-
-  & > div {
-    flex: 1 1 0;
-    padding: 32px;
-    @media (max-width: 1024px) {
-      padding: 24px 20px;
-    }
-  }
-
-  .icon {
-    margin-bottom: 16px;
-    width: 22px;
-    height: 22px;
-  }
-
-  @media (max-width: 1024px) {
-    flex-direction: column;
-    text-align: center;
-  }
-}
-
-#docs {
-  border-right: 1px solid var(--border);
-
-  @media (max-width: 1024px) {
-    border-right: none;
-    border-bottom: 1px solid var(--border);
-  }
-}
-
-#next-steps ul {
-  list-style: none;
-  padding: 0;
-  display: flex;
-  gap: 8px;
-  margin: 32px 0 0;
-
-  .logo {
-    height: 18px;
-  }
-
-  a {
-    color: var(--text-h);
-    font-size: 16px;
-    border-radius: 6px;
-    background: var(--social-bg);
-    display: flex;
-    padding: 6px 12px;
-    align-items: center;
-    gap: 8px;
-    text-decoration: none;
-    transition: box-shadow 0.3s;
-
-    &:hover {
-      box-shadow: var(--shadow);
-    }
-    .button-icon {
-      height: 18px;
-      width: 18px;
-    }
-  }
-
-  @media (max-width: 1024px) {
-    margin-top: 20px;
-    flex-wrap: wrap;
-    justify-content: center;
-
-    li {
-      flex: 1 1 calc(50% - 8px);
-    }
-
-    a {
-      width: 100%;
-      justify-content: center;
-      box-sizing: border-box;
-    }
-  }
-}
-
-#spacer {
-  height: 88px;
-  border-top: 1px solid var(--border);
-  @media (max-width: 1024px) {
-    height: 48px;
-  }
-}
-
-.ticks {
-  position: relative;
-  width: 100%;
-
-  &::before,
-  &::after {
-    content: '';
-    position: absolute;
-    top: -4.5px;
-    border: 5px solid transparent;
-  }
-
-  &::before {
-    left: 0;
-    border-left-color: var(--border);
-  }
-  &::after {
-    right: 0;
-    border-right-color: var(--border);
-  }
-}
-
 /* =========================================
-1. 글로벌 다크 테마 & 선명한 가독성 설정
+1. 글로벌 다크 테마 & 변수
    ========================================= */
 :root {
-  --bg-main: #030712;       /* 더 진한 딥 블랙 (가독성 극대화) */
-  --bg-card: #0b1329;       /* 카드 배경 */
+  --bg-main: #030712;
+  --bg-card: #0b1329;
   --bg-input: #020617;
-  --border-color: #334155;  /* 테두리 색상 */
-  --accent-green: #10b981;  /* emerald-500 */
-  --accent-hover: #059669;  /* emerald-600 */
-  --text-main: #ffffff;     /* 텍스트 완전한 흰색 */
-  --text-muted: #cbd5e1;    /* 보조 텍스트 */
+  --border-color: #1e293b;
+  --accent-green: #10b981;
+  --accent-hover: #059669;
+  --text-main: #ffffff;
+  --text-muted: #cbd5e1;
+
+  /* Vite 템플릿 잔여 변수 호환용 */
+  --border: #1e293b;
+  --accent: #10b981;
+  --accent-bg: rgba(16, 185, 129, 0.15);
+  --accent-border: rgba(16, 185, 129, 0.4);
+  --text-h: #ffffff;
+  --social-bg: #0b1329;
+  --shadow: 0 4px 12px rgba(0, 0, 0, 0.5);
 }
 
-* {
+*, *::before, *::after {
   box-sizing: border-box;
   margin: 0;
   padding: 0;
 }
 
+html {
+  background-color: var(--bg-main);
+  min-height: 100%;
+}
+
 body {
+  display: block;               /* Vite 기본 index.css의 flex/center 정렬 무력화 */
+  place-items: normal;
+  min-height: 100vh;
+  margin: 0;
   background-color: var(--bg-main);
   color: var(--text-main);
   font-family: 'Noto Sans KR', 'Inter', sans-serif;
   -webkit-font-smoothing: antialiased;
+  overflow-x: hidden;
+}
+
+/* Vite 기본 #root 스타일 초기화 (가운데 흰 세로줄 + 쏠림의 원인) */
+#root {
+  width: 100%;
+  max-width: none;
+  min-height: 100vh;
+  margin: 0;
+  padding: 0;
+  border: none;
+  border-inline: none;
+  text-align: left;
+  display: block;
+  box-sizing: border-box;
 }
 
 /* 커스텀 스크롤바 */
@@ -215,6 +63,7 @@ body {
 ::-webkit-scrollbar-track { background: var(--bg-card); }
 ::-webkit-scrollbar-thumb { background: #475569; border-radius: 3px; }
 ::-webkit-scrollbar-thumb:hover { background: #64748b; }
+
 
 /* =========================================
 2. 인증(로그인/회원가입) 레이아웃 스타일
@@ -301,6 +150,20 @@ input[type="date"]::-webkit-calendar-picker-indicator {
   cursor: pointer;
 }
 
+@media (max-width: 768px) {
+  .auth-container {
+    grid-template-columns: 1fr;
+  }
+  .auth-sidebar-panel {
+    border-right: none;
+    border-bottom: 1px solid var(--border-color);
+  }
+  .auth-form-panel {
+    padding: 2rem 1.5rem;
+  }
+}
+
+
 /* =========================================
 3. 공통 폼 & 버튼 스타일
    ========================================= */
@@ -341,7 +204,6 @@ input[type="date"]::-webkit-calendar-picker-indicator {
 }
 
 .form-input:focus {
-<<<<<<< HEAD
   border-color: var(--accent-green);
 }
 
@@ -367,12 +229,15 @@ input[type="date"]::-webkit-calendar-picker-indicator {
   background-color: var(--accent-green);
 }
 
+
 /* =========================================
-   4. 메인 레이아웃 & 사이드바 스타일
+4. 메인 레이아웃 & 사이드바
    ========================================= */
 .app-layout {
-  display: flex;
+  display: block;               /* 사이드바가 fixed라 flex 불필요 */
   min-height: 100vh;
+  width: 100%;
+  background-color: var(--bg-main);
 }
 
 .sidebar {
@@ -383,7 +248,9 @@ input[type="date"]::-webkit-calendar-picker-indicator {
   flex-direction: column;
   justify-content: space-between;
   position: fixed;
+  top: 0;
   left: 0;
+  height: 100vh;
   z-index: 30;
 }
 
@@ -472,10 +339,12 @@ input[type="date"]::-webkit-calendar-picker-indicator {
 }
 
 .main-content {
-  flex: 1;
-  margin-left: 16rem;
+  margin-left: 16rem;           /* 고정 사이드바 폭만큼 밀기 */
+  min-width: 0;
+  min-height: 100vh;
   display: flex;
   flex-direction: column;
+  background-color: var(--bg-main);
 }
 
 .top-header {
@@ -492,8 +361,47 @@ input[type="date"]::-webkit-calendar-picker-indicator {
   z-index: 20;
 }
 
+/* 헤더 아래 본문: 가운데 정렬 + 일정한 폭 (JSX에서 className="page-content" 추가) */
+.page-content {
+  width: 100%;
+  max-width: none;
+  margin: 0;
+  padding: 1.5rem 2rem;
+}
+
+/* 내부 래퍼(max-w-5xl, mx-auto, 고정 width 등)가 폭을 제한하는 경우 강제 해제 */
+.main-content > :not(.top-header),
+.page-content > * {
+  width: 100% !important;
+  max-width: none !important;
+  margin-left: 0 !important;
+  margin-right: 0 !important;
+}
+
+/* KPI 카드 그리드 (숫자 잘림 방지) */
+.kpi-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  gap: 1rem;
+}
+
+.kpi-value {
+  font-size: clamp(1.25rem, 2vw, 1.75rem);
+  white-space: nowrap;
+}
+
+@media (max-width: 1024px) {
+  .sidebar {
+    width: 13rem;
+  }
+  .main-content {
+    margin-left: 13rem;
+  }
+}
+
+
 /* =========================================
-   5. 토스트 알림
+5. 토스트 알림
    ========================================= */
 .toast-container {
   position: fixed;
@@ -526,6 +434,3 @@ input[type="date"]::-webkit-calendar-picker-indicator {
   border: 1px solid #f43f5e;
   color: #fecdd3;
 }
-=======
-  border-color: var(--
->>>>>>> b5f00460a915269bd1635944d7ed6b9ea2ace253

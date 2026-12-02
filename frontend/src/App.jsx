@@ -6,10 +6,23 @@ import CategoryTopItemsSection from './Categori_Visual/CategoryTopItemsSection';
 import DemandForecasting from './Demand_Forecasting/Demand_Forecasting';
 import JinStockList from './jin/JinStockList';
 import Dashboard from './routher/Dashboard';
+import Inventory_Transactions from './Inventory_Transactions/Inventory_Transactions';
+import Sales from './Sales/Sales';
 import './App.css';
 
+const USER_STORAGE_KEY = 'currentUser';
+
+function loadStoredUser() {
+  try {
+    return JSON.parse(localStorage.getItem(USER_STORAGE_KEY) || 'null');
+  } catch {
+    return null;
+  }
+}
+
 function App() {
-  const [currentUser, setCurrentUser] = useState(null);
+
+  const [currentUser, setCurrentUser] = useState(loadStoredUser);
   const [authView, setAuthView] = useState('login');
   const [activeTab, setActiveTab] = useState('dashboard');
   const [toasts, setToasts] = useState([]);
@@ -22,6 +35,16 @@ function App() {
     }, 3000);
   };
 
+  const handleLoginSuccess = (user) => {
+    setCurrentUser(user);
+    localStorage.setItem("user", JSON.stringify(user));
+  };
+
+  const handleLogout = () => {
+    setCurrentUser(null);
+    localStorage.removeItem("user");
+  };
+
   if (!currentUser) {
     return (
       <>
@@ -32,7 +55,7 @@ function App() {
         </div>
         {authView === 'login' ? (
           <LoginPage
-            onLoginSuccess={setCurrentUser}
+            onLoginSuccess={handleLoginSuccess}
             switchToSignup={() => setAuthView('signup')}
             showToast={showToast}
           />
@@ -50,7 +73,7 @@ function App() {
     <div className="app-layout">
       <Sidebar
         currentUser={currentUser}
-        onLogout={() => setCurrentUser(null)}
+        onLogout={handleLogout}
         activeTab={activeTab}
         setActiveTab={setActiveTab}
       />
@@ -74,7 +97,7 @@ function App() {
         <main style={{ padding: '1.5rem', maxWidth: '1200px', width: '100%', margin: '0 auto' }}>
           {activeTab === 'dashboard' &&
             <div className="space-y-6">
-              <JinStockList /> 
+              <JinStockList />
               <Dashboard />
             </div>}
           {activeTab === 'forecasting' && (
@@ -83,8 +106,16 @@ function App() {
               <CategoryTopItemsSection />
             </div>
           )}
-          {activeTab === 'items' && <div>물품 및 입출고 관리 컴포넌트 영역</div>}
-          {activeTab === 'financials' && <div>재무 및 매출 통계 컴포넌트 영역</div>}
+          {activeTab === 'items' &&
+            <div className="space-y-6">
+              <Inventory_Transactions
+                currentUserId={currentUser.user_id}
+                currentUserName={currentUser.name}
+              />
+            </div>}
+          {activeTab === 'financials' &&
+            <Sales />
+          }
         </main>
       </div>
     </div>
