@@ -110,6 +110,7 @@ export default function CategoryTopItemsSection() {
               color: "#94a3b8",
             }}
           >
+            5개 카테고리 중 하나를 선택하면 해당 카테고리의 상위 10개 품목이 표시됩니다.
           </p>
         </div>
 

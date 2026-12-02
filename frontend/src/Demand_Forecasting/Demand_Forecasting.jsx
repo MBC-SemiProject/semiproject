@@ -187,7 +187,10 @@ const RANKED_FALLBACK_ITEMS = [...FALLBACK_RAW_ITEMS]
     priorityRank: idx + 1,
   }));
 
-export default function DemandForecasting() {
+export default function DemandForecasting({
+  currentUserId,
+  onPurchaseOrderCreated,
+}) {
   const [categories, setCategories] = useState([
     "ALL",
     ...Array.from(new Set(RANKED_FALLBACK_ITEMS.map((item) => item.category))),
@@ -196,7 +199,7 @@ export default function DemandForecasting() {
     RANKED_FALLBACK_ITEMS.slice(0, 10)
   );
   const [selectedCategory, setSelectedCategory] = useState("ALL");
-  const [top10Only, setTop10Only] = useState(true);
+  const [top10Only] = useState(true);
   const [, setDbMessage] = useState("warehouse_db 확인 중...");
 
   const initialItem = visibleItems[0] || RANKED_FALLBACK_ITEMS[0];
@@ -218,7 +221,7 @@ export default function DemandForecasting() {
   const [leadTimeDays, setLeadTimeDays] = useState(initialItem.lead_time_days);
   const [safetyStockInput, setSafetyStockInput] = useState(initialSafety);
 
-  const [baselineOrderQty, setBaselineOrderQty] = useState(() =>
+  const [, setBaselineOrderQty] = useState(() =>
     calcOrderQtyFromValues(
       initialItem.stock_level,
       initialForecast,
@@ -227,6 +230,7 @@ export default function DemandForecasting() {
   );
 
   const [orderNotice, setOrderNotice] = useState("");
+  const [creatingOrder, setCreatingOrder] = useState(false);
 
   const barCanvasRef = useRef(null);
   const lineCanvasRef = useRef(null);
@@ -644,6 +648,61 @@ export default function DemandForecasting() {
     safetyStockInput,
     unitPrice,
   ]);
+
+  const handleCreatePurchaseOrder = async () => {
+    const targetItemId = selectedItem?.id;
+    const qty = calc.recommendedOrderQty;
+    const parsedUserId = Number(currentUserId);
+
+    if (!targetItemId) {
+      setOrderNotice("발주 요청할 품목을 선택해 주세요.");
+      return;
+    }
+
+    if (qty <= 0) {
+      setOrderNotice("권장 발주량이 0개이므로 발주 요청을 생성할 수 없습니다.");
+      return;
+    }
+
+    if (!Number.isFinite(parsedUserId) || parsedUserId <= 0) {
+      setOrderNotice("로그인 사용자 ID를 확인할 수 없어 발주 요청을 생성할 수 없습니다.");
+      return;
+    }
+
+    const expectedDate = new Date(
+      Date.now() + (Number(calc.safeLead) || 3) * 86400000
+    )
+      .toISOString()
+      .slice(0, 10);
+
+    setCreatingOrder(true);
+    try {
+      const res = await fetch(`${API_BASE_URL}/api/transactions/purchase-orders`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          item_id: targetItemId,
+          requested_quantity: qty,
+          user_id: parsedUserId,
+          expected_date: expectedDate,
+        }),
+      });
+
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok) {
+        throw new Error(data.detail || "발주 요청 생성에 실패했습니다.");
+      }
+
+      onPurchaseOrderCreated?.(data);
+      setOrderNotice(
+        `PO-${data.order_id} · ${targetItemId} ${qty.toLocaleString()}개 ($${calc.estimatedOrderAmount.toLocaleString()}) 발주 요청이 DB에 생성되었습니다.`
+      );
+    } catch (err) {
+      setOrderNotice(err.message || "발주 요청 생성 중 오류가 발생했습니다.");
+    } finally {
+      setCreatingOrder(false);
+    }
+  };
 
   useEffect(() => {
     const canvas = barCanvasRef.current;
@@ -1103,15 +1162,12 @@ export default function DemandForecasting() {
 
             <button
               type="button"
-              onClick={() =>
-                setOrderNotice(
-                  `${selectedItem?.id || "품목"} ${calc.recommendedOrderQty.toLocaleString()}개 ($${calc.estimatedOrderAmount.toLocaleString()}) 발주 요청이 생성되었습니다.`
-                )
-              }
+              disabled={creatingOrder || calc.recommendedOrderQty <= 0}
+              onClick={handleCreatePurchaseOrder}
               className="df-order-btn"
             >
               <ShoppingCart size={16} />
-              이 수량으로 즉시 발주 요청 생성
+              {creatingOrder ? "발주 요청 생성 중..." : "이 수량으로 즉시 발주 요청 생성"}
             </button>
 
             {orderNotice && <div className="df-order-notice">{orderNotice}</div>}

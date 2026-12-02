@@ -29,17 +29,17 @@ ChartJS.register(
 
 // 도넛 차트와 범례가 같은 배열을 쓰므로 색/순서가 어긋나지 않음
 const CATEGORY_COST = [
-    { name: 'Groceries', value: 35, color: '#10b981' },
+    { name: 'Groceries',   value: 35, color: '#10b981' },
     { name: 'Electronics', value: 25, color: '#3b82f6' },
-    { name: 'Automotive', value: 20, color: '#f59e0b' },
-    { name: 'Pharma', value: 12, color: '#8b5cf6' },
-    { name: 'Apparel', value: 8, color: '#ec4899' },
+    { name: 'Automotive',  value: 20, color: '#f59e0b' },
+    { name: 'Pharma',      value: 12, color: '#8b5cf6' },
+    { name: 'Apparel',     value: 8,  color: '#ec4899' },
 ];
 
 const VIEW_MODES = [
     { key: 'table', label: '📋 테이블' },
-    { key: 'bar', label: '📊 바 그래프' },
-    { key: 'line', label: '📈 꺾은선' },
+    { key: 'bar',   label: '📊 바 그래프' },
+    { key: 'line',  label: '📈 꺾은선' },
 ];
 
 const fmt = (n) => Number(n ?? 0).toLocaleString();
@@ -187,11 +187,11 @@ function Sales() {
                     </ul>
                 </div>
 
-                {/* 우측: 월별 재무 정산 */}
+                {/* 우측: 월별 재무 정산 (테이블 ↔ 바 ↔ 꺾은선) */}
                 <div className="panel-card">
                     <div className="panel-header">
                         <div>
-                            <h3 className="panel-title">월별 재무 정산 내역</h3>
+                            <h3 className="panel-title">월별 재무 정산 내역 (monthly_financial_stats)</h3>
                             <p className="panel-subtitle">월별 총 매출, 보관 비용, 핸들링 비용 및 순수익 스냅샷</p>
                         </div>
 
