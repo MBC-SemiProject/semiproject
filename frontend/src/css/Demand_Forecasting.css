@@ -592,7 +592,7 @@
   color: #94a3b8;
   font-weight: 700;
   padding: 10px 14px;
-  text-align: left;
+  text-align: center;
   border-bottom: 1px solid #1e2f4a;
   white-space: nowrap;
 }
@@ -602,6 +602,7 @@
   border-bottom: 1px solid rgba(30, 47, 74, 0.55);
   color: #e2e8f0;
   white-space: nowrap;
+  text-align: center;
 }
 
 .df-td--bold {

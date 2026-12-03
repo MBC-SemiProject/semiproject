@@ -20,15 +20,15 @@ const TYPE_DISPLAY_LABELS = {
 };
 
 const PO_STATUS_OPTIONS = [
-  { value: "PENDING", label: "대기중 (PENDING)" },
-  { value: "APPROVED", label: "승인됨 (APPROVED)" },
-  { value: "COMPLETED", label: "입고완료 (COMPLETED)" },
+  { value: "PENDING", label: "대기중" },
+  { value: "APPROVED", label: "승인됨" },
+  { value: "COMPLETED", label: "입고완료" },
 ];
 
 const PO_STATUS_LABELS = {
-  PENDING: { label: "대기중 (PENDING)", bg: "rgba(251, 191, 36, 0.16)", color: "#fbbf24" },
-  APPROVED: { label: "승인됨 (APPROVED)", bg: "rgba(59, 130, 246, 0.16)", color: "#60a5fa" },
-  COMPLETED: { label: "입고완료 (COMPLETED)", bg: "rgba(52, 211, 153, 0.16)", color: "#34d399" },
+  PENDING: { label: "대기중", cls: "pending" },
+  APPROVED: { label: "승인됨", cls: "approved" },
+  COMPLETED: { label: "입고완료", cls: "completed" },
 };
 
 export default function InventoryManagementHub({
@@ -373,28 +373,15 @@ export default function InventoryManagementHub({
 
   const stockStatus = useMemo(() => {
     if (!selectedItem) return null;
-    if (currentStock <= 0) {
-      return {
-        label: "품절",
-        bg: "rgba(248, 113, 113, 0.16)",
-        color: "#f87171",
-        border: "rgba(248, 113, 113, 0.45)",
-      };
-    }
-    if (hasSafetyStock && currentStock < safetyStock) {
-      return {
-        label: "안전재고 부족",
-        bg: "rgba(251, 191, 36, 0.16)",
-        color: "#fbbf24",
-        border: "rgba(251, 191, 36, 0.45)",
-      };
-    }
-    return {
-      label: "정상",
-      bg: "rgba(52, 211, 153, 0.16)",
-      color: "#34d399",
-      border: "rgba(52, 211, 153, 0.45)",
+
+    if (currentStock <= 0) return {
+      label: "품절", cls: "soldout"
     };
+
+    if (hasSafetyStock && currentStock < safetyStock) {
+      return { label: "안전재고 부족", cls: "low" };
+    }
+    return { label: "정상", cls: "ok" };
   }, [selectedItem, currentStock, hasSafetyStock, safetyStock]);
 
   const numericQuantity = Number(quantity);
@@ -549,13 +536,7 @@ export default function InventoryManagementHub({
 
   const getPoStatusStyle = (status) => {
     const key = String(status || "PENDING").toUpperCase();
-    return (
-      PO_STATUS_LABELS[key] || {
-        label: key,
-        bg: "rgba(148, 163, 184, 0.16)",
-        color: "#cbd5e1",
-      }
-    );
+    return PO_STATUS_LABELS[key] || { label: key, cls: "unknown" };
   };
 
   const formatItemWithCategory = (row) => {
@@ -566,206 +547,118 @@ export default function InventoryManagementHub({
 
   return (
     <div className="inv-tx-layout">
-      {/* ================= 3개 카드 가로 한 줄(3열) 배치 ================= */}
-      <div
-        className="inv-tx-top-row"
-        style={{
-          display: "grid",
-          gridTemplateColumns: "repeat(3, 1fr)",
-          gap: "20px",
-          alignItems: "stretch",
-        }}
-      >
+      {/* ================= 상단 3개 카드 ================= */}
+      <div className="inv-tx-top-row">
         {/* 1. 품목 검색 카드 */}
-        <section className="inv-tx-card" style={{ height: "100%", justifyContent: "space-between" }}>
-          <div>
-            <div className="inv-tx-header" style={{ marginBottom: "12px" }}>
-              <div className="inv-tx-icon-box">
-                <Search size={19} />
-              </div>
-              <div style={{ flex: 1 }}>
-                <h2 className="inv-tx-title">품목 검색</h2>
-              </div>
+        <section className="inv-tx-card inv-tx-card--search">
+          <div className="inv-tx-header">
+            <div className="inv-tx-icon-box">
+              <Search size={19} />
             </div>
-
-            <div style={{ display: "flex", gap: "8px", marginBottom: "10px" }}>
-              <div style={{ position: "relative", flex: 1 }}>
-                <input
-                  type="text"
-                  className="inv-tx-input"
-                  placeholder="품목 ID 또는 카테고리 검색"
-                  value={searchQuery}
-                  onChange={(e) => setSearchQuery(e.target.value)}
-                  disabled={loading || items.length === 0}
-                  style={{ width: "100%", paddingRight: searchQuery ? "32px" : "12px" }}
-                />
-                {searchQuery && (
-                  <button
-                    type="button"
-                    onClick={() => setSearchQuery("")}
-                    aria-label="검색어 지우기"
-                    style={{
-                      position: "absolute",
-                      right: "8px",
-                      top: "50%",
-                      transform: "translateY(-50%)",
-                      background: "none",
-                      border: "none",
-                      color: "#94a3b8",
-                      cursor: "pointer",
-                      display: "inline-flex",
-                      padding: "2px",
-                    }}
-                  >
-                    <X size={15} />
-                  </button>
-                )}
-              </div>
-            </div>
-
-            <div
-              style={{
-                display: "flex",
-                alignItems: "center",
-                justifyContent: "flex-end",
-                gap: "8px",
-                flexWrap: "wrap",
-                marginBottom: "10px",
-                fontSize: "0.78rem",
-                color: "#94a3b8",
-              }}
-            >
-              <span>
-                {searchQuery.trim()
-                  ? `검색 결과 ${searchResults.length}건`
-                  : `상위 ${searchResults.length}개 표시`}
-              </span>
+            <div className="inv-tx-header-main">
+              <h2 className="inv-tx-title">품목 검색</h2>
             </div>
           </div>
 
-          <div
-            style={{
-              maxHeight: "270px",
-              overflowY: "auto",
-              display: "flex",
-              flexDirection: "column",
-              gap: "6px",
-              paddingRight: "2px",
-              marginTop: "4px",
-            }}
-          >
-            {loading ? (
-              <div style={{ color: "#94a3b8", fontSize: "0.85rem", padding: "16px 4px" }}>
-                품목 목록을 불러오는 중...
-              </div>
-            ) : searchResults.length === 0 ? (
-              <div style={{ color: "#94a3b8", fontSize: "0.85rem", padding: "16px 4px" }}>
-                일치하는 품목이 없습니다.
-              </div>
-            ) : (
-              searchResults.map((item) => {
-                const isSelected = selectedItem?.item_id === item.item_id;
-                const itemStock = Number(item.stock_level) || 0;
-                return (
-                  <button
-                    key={item.item_id}
-                    type="button"
-                    onClick={() => handleSelectSearchedItem(item)}
-                    style={{
-                      display: "flex",
-                      alignItems: "center",
-                      justifyContent: "space-between",
-                      gap: "10px",
-                      width: "100%",
-                      textAlign: "left",
-                      padding: "8px 10px",
-                      borderRadius: "8px",
-                      border: isSelected
-                        ? "1px solid #34d399"
-                        : "1px solid rgba(148, 163, 184, 0.2)",
-                      background: isSelected
-                        ? "rgba(52, 211, 153, 0.12)"
-                        : "rgba(15, 23, 42, 0.4)",
-                      color: "inherit",
-                      cursor: "pointer",
-                      fontSize: "0.82rem",
-                    }}
-                  >
-                    <div>
-                      <strong>{item.item_id}</strong>{" "}
-                      <span style={{ color: "#94a3b8" }}>
-                        ({item.category || "General"})
-                      </span>
-                    </div>
-                    <span
-                      style={{
-                        fontWeight: 600,
-                        color: itemStock <= 0 ? "#f87171" : "#e2e8f0",
-                        whiteSpace: "nowrap",
-                      }}
-                    >
-                      {itemStock}개
-                    </span>
-                  </button>
-                );
-              })
+          <div className="inv-tx-search-wrap">
+            <input
+              type="text"
+              className="inv-tx-input"
+              placeholder="품목 ID 또는 카테고리 검색"
+              value={searchQuery}
+              onChange={(e) => setSearchQuery(e.target.value)}
+              disabled={loading || items.length === 0}
+            />
+            {searchQuery && (
+              <button
+                type="button"
+                className="inv-tx-search-clear"
+                onClick={() => setSearchQuery("")}
+                aria-label="검색어 지우기"
+              >
+                <X size={15} />
+              </button>
             )}
+          </div>
+
+          <div className="inv-tx-search-count">
+            {searchQuery.trim()
+              ? `검색 결과 ${searchResults.length}건`
+              : `상위 ${searchResults.length}개 표시`}
+          </div>
+
+          <div className="inv-tx-search-list-wrap">
+            <div className="inv-tx-search-list">
+              {loading ? (
+                <div className="inv-tx-search-empty">품목 목록을 불러오는 중...</div>
+              ) : searchResults.length === 0 ? (
+                <div className="inv-tx-search-empty">일치하는 품목이 없습니다.</div>
+              ) : (
+                searchResults.map((item) => {
+                  const isSelected = selectedItem?.item_id === item.item_id;
+                  const itemStock = Number(item.stock_level) || 0;
+                  return (
+                    <button
+                      key={item.item_id}
+                      type="button"
+                      className={`inv-tx-search-item${isSelected ? " inv-tx-search-item--selected" : ""}`}
+                      onClick={() => handleSelectSearchedItem(item)}
+                    >
+                      <div>
+                        <strong>{item.item_id}</strong>{" "}
+                        <span className="inv-tx-search-item-cat">
+                          ({item.category || "General"})
+                        </span>
+                      </div>
+                      <span
+                        className={`inv-tx-search-item-stock${itemStock <= 0 ? " inv-tx-search-item-stock--soldout" : ""
+                          }`}
+                      >
+                        {itemStock}개
+                      </span>
+                    </button>
+                  );
+                })
+              )}
+            </div>
           </div>
         </section>
 
         {/* 2. 입출고 및 재고 조정 카드 */}
-        <section className="inv-tx-card" style={{ height: "100%", justifyContent: "space-between" }}>
+        <section className="inv-tx-card inv-tx-card--form">
           <div>
-            <div className="inv-tx-header" style={{ marginBottom: "12px" }}>
+            <div className="inv-tx-header">
               <div className="inv-tx-icon-box">
                 <ArrowLeftRight size={19} />
               </div>
-              <div style={{ flex: 1 }}>
+              <div className="inv-tx-header-main">
                 <h2 className="inv-tx-title">입출고 및 재고 조정</h2>
               </div>
               <button
                 type="button"
+                className="inv-tx-refresh-btn"
                 onClick={handleRefresh}
                 disabled={loading || submittingTx}
-                style={{
-                  display: "inline-flex",
-                  alignItems: "center",
-                  gap: "4px",
-                  padding: "4px 8px",
-                  borderRadius: "6px",
-                  border: "1px solid #334155",
-                  background: "transparent",
-                  color: "inherit",
-                  cursor: "pointer",
-                  fontSize: "0.75rem",
-                }}
               >
                 <RefreshCw size={12} />
                 새로고침
               </button>
             </div>
 
-            <form id="tx-adjust-form" className="inv-tx-form" onSubmit={handleTransactionSubmit} noValidate style={{ gap: "10px" }}>
-              <div
-                style={{
-                  display: "flex",
-                  alignItems: "center",
-                  justifyContent: "space-between",
-                  fontSize: "0.78rem",
-                  color: "#cbd5e1",
-                  padding: "6px 10px",
-                  borderRadius: "6px",
-                  background: "rgba(15, 23, 42, 0.45)",
-                  border: "1px solid rgba(148, 163, 184, 0.2)",
-                }}
-              >
+            <form
+              id="tx-adjust-form"
+              className="inv-tx-form inv-tx-form--compact"
+              onSubmit={handleTransactionSubmit}
+              noValidate
+            >
+              <div className="inv-tx-info-row">
                 <span>담당자</span>
                 {hasLoginUser ? (
                   <strong>
                     {currentUserName || "-"} (ID: {loginUserId})
                   </strong>
                 ) : (
-                  <strong style={{ color: "#f87171" }}>로그인 정보 없음</strong>
+                  <strong className="inv-tx-user-missing">로그인 정보 없음</strong>
                 )}
               </div>
 
@@ -821,33 +714,11 @@ export default function InventoryManagementHub({
               </div>
 
               {selectedItem && stockStatus && (
-                <div
-                  style={{
-                    display: "flex",
-                    alignItems: "center",
-                    justifyContent: "space-between",
-                    fontSize: "0.78rem",
-                    color: "#cbd5e1",
-                    padding: "6px 10px",
-                    borderRadius: "6px",
-                    background: "rgba(15, 23, 42, 0.45)",
-                    border: "1px solid rgba(148, 163, 184, 0.2)",
-                  }}
-                >
+                <div className="inv-tx-info-row">
                   <span>
                     현재고: <strong>{currentStock}개</strong>
                   </span>
-                  <span
-                    style={{
-                      padding: "2px 6px",
-                      borderRadius: "9999px",
-                      fontSize: "0.68rem",
-                      fontWeight: 600,
-                      background: stockStatus.bg,
-                      color: stockStatus.color,
-                      border: `1px solid ${stockStatus.border}`,
-                    }}
-                  >
+                  <span className={`inv-tx-stock-badge inv-tx-stock-badge--${stockStatus.cls}`}>
                     {stockStatus.label}
                   </span>
                 </div>
@@ -913,12 +784,10 @@ export default function InventoryManagementHub({
 
               {feedback && (
                 <div
-                  className={`inv-tx-feedback ${
-                    feedback.type === "success"
+                  className={`inv-tx-feedback inv-tx-feedback--compact ${feedback.type === "success"
                       ? "inv-tx-feedback--success"
                       : "inv-tx-feedback--error"
-                  }`}
-                  style={{ fontSize: "0.78rem", padding: "6px 8px" }}
+                    }`}
                 >
                   <span>{feedback.text}</span>
                 </div>
@@ -926,7 +795,7 @@ export default function InventoryManagementHub({
             </form>
           </div>
 
-          <div style={{ marginTop: "12px" }}>
+          <div className="inv-tx-card-footer">
             <button
               type="submit"
               form="tx-adjust-form"
@@ -940,18 +809,22 @@ export default function InventoryManagementHub({
         </section>
 
         {/* 3. 신규 물품 등록 카드 */}
-        <section className="inv-tx-card" style={{ height: "100%", justifyContent: "space-between" }}>
+        <section className="inv-tx-card inv-tx-card--form">
           <div>
-            <div className="inv-tx-header" style={{ marginBottom: "12px" }}>
-              <div className="inv-tx-icon-box" style={{ background: "rgba(16, 185, 129, 0.14)", color: "#34d399" }}>
+            <div className="inv-tx-header">
+              <div className="inv-tx-icon-box">
                 <PlusCircle size={19} />
               </div>
-              <div style={{ flex: 1 }}>
+              <div className="inv-tx-header-main">
                 <h2 className="inv-tx-title">신규 물품 등록</h2>
               </div>
             </div>
 
-            <form id="new-item-form" onSubmit={handleItemSubmit} className="inv-tx-form" style={{ gap: "8px" }}>
+            <form
+              id="new-item-form"
+              className="inv-tx-form inv-tx-form--tight"
+              onSubmit={handleItemSubmit}
+            >
               <div className="inv-tx-row-2">
                 <div className="inv-tx-field">
                   <label className="inv-tx-label">품목 코드 *</label>
@@ -1089,7 +962,7 @@ export default function InventoryManagementHub({
             </form>
           </div>
 
-          <div style={{ marginTop: "12px" }}>
+          <div className="inv-tx-card-footer">
             <button
               type="submit"
               form="new-item-form"
@@ -1103,47 +976,20 @@ export default function InventoryManagementHub({
         </section>
       </div>
 
-      {/* ================= [4] 하단: 최근 입출고 내역 + 발주 요청 현황 ================= */}
-      <div
-        className="inv-tx-bottom-row"
-        style={{
-          display: "grid",
-          gridTemplateColumns: "repeat(auto-fit, minmax(380px, 1fr))",
-          gap: "20px",
-          alignItems: "start",
-          marginTop: "20px",
-        }}
-      >
+      {/* ================= 하단: 최근 입출고 내역 + 발주 요청 현황 ================= */}
+      <div className="inv-tx-bottom-row">
         {/* 좌측: 최근 입출고 내역 */}
         <section className="inv-tx-card">
-          <div
-            style={{
-              display: "flex",
-              alignItems: "center",
-              justifyContent: "space-between",
-              gap: "8px",
-              flexWrap: "wrap",
-              marginBottom: "12px",
-            }}
-          >
-            <h2 className="inv-tx-title" style={{ margin: 0 }}>
-              최근 입출고 내역
-            </h2>
-            <div style={{ display: "flex", gap: "6px" }}>
+          <div className="inv-tx-section-header">
+            <h2 className="inv-tx-title">최근 입출고 내역</h2>
+            <div className="inv-tx-filter-group">
               {TYPE_FILTER_OPTIONS.map((opt) => (
                 <button
                   key={opt.value}
                   type="button"
+                  className={`inv-tx-filter-btn${typeFilter === opt.value ? " inv-tx-filter-btn--active" : ""
+                    }`}
                   onClick={() => setTypeFilter(opt.value)}
-                  style={{
-                    padding: "4px 10px",
-                    borderRadius: "9999px",
-                    border: "1px solid #334155",
-                    background: typeFilter === opt.value ? "#334155" : "transparent",
-                    color: "inherit",
-                    fontSize: "0.78rem",
-                    cursor: "pointer",
-                  }}
                 >
                   {opt.label}
                 </button>
@@ -1166,11 +1012,7 @@ export default function InventoryManagementHub({
               <tbody>
                 {filteredTransactions.length === 0 ? (
                   <tr>
-                    <td
-                      colSpan={6}
-                      className="inv-tx-td"
-                      style={{ textAlign: "center", color: "#94a3b8", padding: "24px 12px" }}
-                    >
+                    <td colSpan={6} className="inv-tx-td inv-tx-td--empty">
                       표시할 입출고 내역이 없습니다.
                     </td>
                   </tr>
@@ -1178,7 +1020,7 @@ export default function InventoryManagementHub({
                   filteredTransactions.map((row, index) => (
                     <tr key={row.transaction_id ?? index}>
                       <td className="inv-tx-td">{row.transaction_id ?? index + 1}</td>
-                      <td className="inv-tx-td">
+                      <td className="inv-tx-td inv-tx-td--wrap">
                         <strong>{formatItemWithCategory(row)}</strong>
                       </td>
                       <td className="inv-tx-td">
@@ -1189,7 +1031,7 @@ export default function InventoryManagementHub({
                       <td className="inv-tx-td">
                         <strong>{row.quantity}</strong>
                       </td>
-                      <td className="inv-tx-td">{row.memo}</td>
+                      <td className="inv-tx-td inv-tx-td--wrap">{row.memo}</td>
                       <td className="inv-tx-td">{row.user_name || "-"}</td>
                     </tr>
                   ))
@@ -1199,33 +1041,19 @@ export default function InventoryManagementHub({
           </div>
         </section>
 
-        {/* 우측: 발주 요청 현황 (purchase_orders) */}
+        {/* 우측: 발주 요청 현황 */}
         <section className="inv-tx-card">
-          <div
-            style={{
-              display: "flex",
-              alignItems: "center",
-              justifyContent: "space-between",
-              gap: "8px",
-              marginBottom: "12px",
-            }}
-          >
-            <h2 className="inv-tx-title" style={{ margin: 0 }}>
-              발주 요청 현황 (purchase_orders)
-            </h2>
-            <span style={{ fontSize: "0.78rem", color: "#94a3b8" }}>
-              총 {purchaseOrders.length}건
-            </span>
+          <div className="inv-tx-section-header">
+            <h2 className="inv-tx-title">발주 요청 현황</h2>
+            <span className="inv-tx-count">총 {purchaseOrders.length}건</span>
           </div>
 
           {poStatusFeedback && (
             <div
-              className={`inv-tx-feedback ${
-                poStatusFeedback.type === "success"
+              className={`inv-tx-feedback inv-tx-feedback--compact inv-tx-feedback--spaced ${poStatusFeedback.type === "success"
                   ? "inv-tx-feedback--success"
                   : "inv-tx-feedback--error"
-              }`}
-              style={{ fontSize: "0.78rem", padding: "6px 8px", marginBottom: "10px" }}
+                }`}
             >
               <span>{poStatusFeedback.text}</span>
             </div>
@@ -1246,11 +1074,7 @@ export default function InventoryManagementHub({
               <tbody>
                 {purchaseOrders.length === 0 ? (
                   <tr>
-                    <td
-                      colSpan={6}
-                      className="inv-tx-td"
-                      style={{ textAlign: "center", color: "#94a3b8", padding: "24px 12px" }}
-                    >
+                    <td colSpan={6} className="inv-tx-td inv-tx-td--empty">
                       등록된 발주 요청이 없습니다.
                     </td>
                   </tr>
@@ -1262,36 +1086,25 @@ export default function InventoryManagementHub({
                     return (
                       <tr key={po.order_id ?? idx}>
                         <td className="inv-tx-td">PO-{po.order_id ?? idx + 1}</td>
-                        <td className="inv-tx-td">
+                        <td className="inv-tx-td inv-tx-td--wrap">
                           <strong>{formatItemWithCategory(po)}</strong>
                         </td>
                         <td className="inv-tx-td">
                           <strong>{po.requested_quantity}</strong>
                         </td>
                         <td className="inv-tx-td">
-                          <span
-                            style={{
-                              display: "inline-block",
-                              padding: "2px 8px",
-                              borderRadius: "9999px",
-                              fontSize: "0.72rem",
-                              fontWeight: 600,
-                              background: st.bg,
-                              color: st.color,
-                            }}
-                          >
+                          <span className={`inv-tx-po-badge inv-tx-po-badge--${st.cls}`}>
                             {st.label}
                           </span>
                         </td>
                         <td className="inv-tx-td">
                           <select
-                            className="inv-tx-select"
+                            className="inv-tx-select inv-tx-select--compact"
                             value={currentStatusKey}
                             disabled={!po.order_id || isUpdating}
                             onChange={(e) =>
                               handlePurchaseOrderStatusChange(po.order_id, e.target.value)
                             }
-                            style={{ padding: "4px 8px", fontSize: "0.75rem", minWidth: "125px" }}
                           >
                             {PO_STATUS_OPTIONS.map((opt) => (
                               <option key={opt.value} value={opt.value}>
@@ -1312,4 +1125,5 @@ export default function InventoryManagementHub({
       </div>
     </div>
   );
+
 }

@@ -27,7 +27,6 @@ ChartJS.register(
     Legend
 );
 
-// 도넛 차트와 범례가 같은 배열을 쓰므로 색/순서가 어긋나지 않음
 const CATEGORY_COST = [
     { name: 'Groceries',   value: 35, color: '#10b981' },
     { name: 'Electronics', value: 25, color: '#3b82f6' },
@@ -46,7 +45,7 @@ const fmt = (n) => Number(n ?? 0).toLocaleString();
 
 function Sales() {
     const [stats, setStats] = useState([]);
-    const [viewMode, setViewMode] = useState('table'); // 'table' | 'bar' | 'line'
+    const [viewMode, setViewMode] = useState('table');
 
     useEffect(() => {
         axios.get('/api/sales/monthly-stats')
@@ -58,13 +57,9 @@ function Sales() {
             .catch(err => console.error('재무 데이터 로딩 실패:', err));
     }, []);
 
-    // 이번 달 최신 데이터 (없으면 샘플값)
-    const currentMonthData = stats.length > 0 ? stats[0] : {
-        total_revenue: 2830000,
-        total_holding_cost: 215400,
-        total_handling_cost: 132323,
-        net_profit: 2482277
-    };
+    // 이번 달 최신 데이터
+    const currentMonthData = stats.length > 0 ? stats[0] : {};
+
 
     // 영업이익률 = 순수익 / 매출
     const profitMargin = currentMonthData.total_revenue > 0
@@ -99,7 +94,7 @@ function Sales() {
 
     const chartOptions = {
         responsive: true,
-        maintainAspectRatio: false, // .chart-box 높이에 맞춤
+        maintainAspectRatio: false,
         plugins: {
             legend: { position: 'top', labels: { color: '#ffffff' } },
             tooltip: {
@@ -144,22 +139,22 @@ function Sales() {
             {/* 1. 상단 KPI 카드 4개 */}
             <div className="kpi-grid">
                 <div className="kpi-card">
-                    <div className="kpi-title">이번 달 총 매출 (Total Revenue)</div>
+                    <div className="kpi-title">이번 달 총 매출</div>
                     <div className="kpi-value">${fmt(currentMonthData.total_revenue)}</div>
                     <span className="kpi-badge">+6.2% 전월 대비</span>
                 </div>
                 <div className="kpi-card">
-                    <div className="kpi-title">총 보관 비용 (Holding Cost)</div>
+                    <div className="kpi-title">총 보관 비용</div>
                     <div className="kpi-value" style={{ color: '#f59e0b' }}>${fmt(currentMonthData.total_holding_cost)}</div>
                     <div className="kpi-desc">창고 적재 및 유지 비용</div>
                 </div>
                 <div className="kpi-card">
-                    <div className="kpi-title">총 핸들링 비용 (Handling Cost)</div>
+                    <div className="kpi-title">총 핸들링 비용</div>
                     <div className="kpi-value" style={{ color: '#38bdf8' }}>${fmt(currentMonthData.total_handling_cost)}</div>
                     <div className="kpi-desc">입출고 분류 및 피킹 비용</div>
                 </div>
                 <div className="kpi-card">
-                    <div className="kpi-title">예상 순수익 (Net Profit)</div>
+                    <div className="kpi-title">예상 순수익</div>
                     <div className="kpi-value" style={{ color: '#10b981' }}>${fmt(currentMonthData.net_profit)}</div>
                     <span className="kpi-badge">영업이익률 {profitMargin}%</span>
                 </div>
@@ -167,10 +162,8 @@ function Sales() {
 
             {/* 2. 하단 메인 그리드 */}
             <div className="main-grid">
-                {/* 좌측: 도넛 차트 + 범례 */}
                 <div className="panel-card">
                     <h3 className="panel-title">카테고리별 물류 비용 구조</h3>
-                    <p className="panel-subtitle">5대 주요 카테고리 보관·핸들링 비용 비중</p>
 
                     <div className="doughnut-wrap">
                         <Doughnut data={doughnutData} options={doughnutOptions} />
@@ -192,7 +185,6 @@ function Sales() {
                     <div className="panel-header">
                         <div>
                             <h3 className="panel-title">월별 재무 정산 내역</h3>
-                            <p className="panel-subtitle">월별 총 매출, 보관 비용, 핸들링 비용 및 순수익 스냅샷</p>
                         </div>
 
                         <div className="view-toggle">
@@ -218,7 +210,7 @@ function Sales() {
                                         <th className="num">총 매출</th>
                                         <th className="num">총 보관 비용</th>
                                         <th className="num">총 핸들링 비용</th>
-                                        <th className="num">순수익 (NET PROFIT)</th>
+                                        <th className="num">순수익</th>
                                     </tr>
                                 </thead>
                                 <tbody>
