@@ -15,21 +15,21 @@ const TYPE_FILTER_OPTIONS = [
 ];
 
 const TYPE_DISPLAY_LABELS = {
-  IN: "입고 (IN)",
-  OUT: "출고 / 판매 (OUT)",
-  ADJUST: "재고 조정 (ADJUST)",
+  IN: "입고",
+  OUT: "출고 / 판매",
+  ADJUST: "재고 조정",
 };
 
 const PO_STATUS_OPTIONS = [
-  { value: "PENDING", label: "대기중 (PENDING)" },
-  { value: "APPROVED", label: "승인됨 (APPROVED)" },
-  { value: "COMPLETED", label: "입고완료 (COMPLETED)" },
+  { value: "PENDING", label: "대기중" },
+  { value: "APPROVED", label: "승인됨" },
+  { value: "COMPLETED", label: "입고완료" },
 ];
 
 const PO_STATUS_LABELS = {
-  PENDING: { label: "대기중 (PENDING)", bg: "rgba(251, 191, 36, 0.16)", color: "#fbbf24" },
-  APPROVED: { label: "승인됨 (APPROVED)", bg: "rgba(59, 130, 246, 0.16)", color: "#60a5fa" },
-  COMPLETED: { label: "입고완료 (COMPLETED)", bg: "rgba(52, 211, 153, 0.16)", color: "#34d399" },
+  PENDING: { label: "대기중", bg: "rgba(251, 191, 36, 0.16)", color: "#fbbf24" },
+  APPROVED: { label: "승인됨", bg: "rgba(59, 130, 246, 0.16)", color: "#60a5fa" },
+  COMPLETED: { label: "입고완료", bg: "rgba(52, 211, 153, 0.16)", color: "#34d399" },
 };
 
 export default function InventoryManagementHub({

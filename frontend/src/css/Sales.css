@@ -1,5 +1,5 @@
 .sales-container {
-    padding: 40px 32px 32px;   /* 위쪽 여백을 늘려 상단 헤더와 간격 확보 */
+    padding: 40px 32px 32px;
     background-color: #030712;
     min-height: 100vh;
     color: #ffffff;
@@ -56,7 +56,7 @@
     display: grid;
     grid-template-columns: 4fr 8fr;
     gap: 24px;
-    align-items: stretch;      /* 좌우 카드 높이를 맞춤 */
+    align-items: stretch;
 }
 
 .panel-card {
@@ -101,9 +101,9 @@
 
 /* ===== 도넛 차트 + 범례 ===== */
 .doughnut-wrap {
-    width: min(24rem, 100%);   /* 기존 16rem → 24rem */
+    width: min(24rem, 100%);
     aspect-ratio: 1 / 1;
-    margin: auto;              /* 제목과 범례 사이 가운데 배치 */
+    margin: auto;
 }
 
 .chart-legend {
@@ -195,7 +195,7 @@
 .fin-table {
     width: 100%;
     border-collapse: collapse;
-    text-align: left;
+    text-align: center;
 }
 
 .fin-table th {
@@ -206,6 +206,7 @@
     background-color: #0f172a;
     border-bottom: 1px solid #1e293b;
     white-space: nowrap;
+    text-align: center;
 }
 
 .fin-table td {
@@ -214,6 +215,7 @@
     border-bottom: 1px solid rgba(30, 41, 59, 0.6);
     font-variant-numeric: tabular-nums;
     white-space: nowrap;
+    text-align: center;
 }
 
 .fin-table tbody tr:hover {
@@ -221,7 +223,7 @@
 }
 
 .fin-table .num {
-    text-align: right;
+    text-align: center;
 }
 
 .fin-table .month {
@@ -242,18 +244,15 @@
 .chart-box {
     position: relative;
     width: 100%;
-    flex: 1 1 auto;            /* 카드 남는 높이를 차트가 채움 */
+    flex: 1 1 auto;
     min-height: 22rem;
 }
-
-/* 캔버스가 컨테이너 높이를 키우는 되먹임 방지 */
 .chart-box > canvas {
     position: absolute;
     top: 0;
     left: 0;
 }
 
-/* 우측 패널 헤더 안의 부제목은 추가 여백 없음 */
 .panel-header .panel-subtitle {
     margin-bottom: 0;
 }
