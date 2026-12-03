@@ -1,10 +1,11 @@
 import React, { useCallback, useEffect, useMemo, useState } from "react";
-import { ArrowLeftRight, CheckCircle2, PlusCircle, RefreshCw, Search, X } from "lucide-react";
+import { ArrowLeftRight, CheckCircle2, History, PlusCircle, RefreshCw, Search, X } from "lucide-react";
 import "../css/Inventory_Transactions.css";
 
 const API_BASE_URL = "http://localhost:8000";
 const ALL_CATEGORIES = "ALL";
 const EMPTY_MEMO_MESSAGE = "처리 사유 / 비고 입력란을 작성하세요.";
+const VISIBLE_ROW_LIMIT = 10;
 
 const TYPE_FILTER_OPTIONS = [
   { value: "ALL", label: "전체" },
@@ -71,6 +72,9 @@ export default function InventoryManagementHub({
   const [updatingPoId, setUpdatingPoId] = useState(null);
   const [poStatusFeedback, setPoStatusFeedback] = useState(null);
 
+  const [showOverflowTx, setShowOverflowTx] = useState(false);
+  const [showOverflowPo, setShowOverflowPo] = useState(false);
+
   const [selectedCategory, setSelectedCategory] = useState(ALL_CATEGORIES);
   const [itemId, setItemId] = useState("");
   const [transactionType, setTransactionType] = useState("OUT");
@@ -124,6 +128,8 @@ export default function InventoryManagementHub({
         setSelectedCategory(ALL_CATEGORIES);
         setSearchQuery("");
         setPoStatusFeedback(null);
+        setShowOverflowTx(false);
+        setShowOverflowPo(false);
         const sortedAll = [...itemsData].sort(
           (a, b) =>
             (Number(b.stock_level) || 0) - (Number(a.stock_level) || 0) ||
@@ -305,17 +311,6 @@ export default function InventoryManagementHub({
     [sortedCategoryItems]
   );
 
-  useEffect(() => {
-    if (top10CategoryItems.length === 0) {
-      setItemId("");
-      return;
-    }
-    setItemId((prev) => {
-      const existsInTop10 = top10CategoryItems.some((it) => it.item_id === prev);
-      return existsInTop10 ? prev : top10CategoryItems[0].item_id;
-    });
-  }, [top10CategoryItems]);
-
   const searchResults = useMemo(() => {
     const q = searchQuery.trim().toLowerCase();
     const pool =
@@ -353,6 +348,18 @@ export default function InventoryManagementHub({
     }
   }, [searchQuery, searchResults]);
 
+  useEffect(() => {
+    if (searchQuery.trim()) return;
+    if (top10CategoryItems.length === 0) {
+      setItemId("");
+      return;
+    }
+    setItemId((prev) => {
+      const existsInTop10 = top10CategoryItems.some((it) => it.item_id === prev);
+      return existsInTop10 ? prev : top10CategoryItems[0].item_id;
+    });
+  }, [top10CategoryItems, searchQuery]);
+
   const selectedItem = useMemo(() => {
     if (!itemId) return top10CategoryItems[0] || null;
     return (
@@ -361,6 +368,16 @@ export default function InventoryManagementHub({
       null
     );
   }, [items, top10CategoryItems, itemId]);
+
+  const itemSelectOptions = useMemo(() => {
+    if (!selectedItem) return top10CategoryItems;
+    const alreadyIncluded = top10CategoryItems.some(
+      (it) => it.item_id === selectedItem.item_id
+    );
+    return alreadyIncluded
+      ? top10CategoryItems
+      : [selectedItem, ...top10CategoryItems];
+  }, [top10CategoryItems, selectedItem]);
 
   const currentStock = selectedItem ? Number(selectedItem.stock_level) || 0 : 0;
   const rawSafetyStock =
@@ -404,7 +421,8 @@ export default function InventoryManagementHub({
     Number.isFinite(numericQuantity) &&
     numericQuantity > currentStock;
 
-  const filteredTransactions = useMemo(() => {
+  // --- 최근 입출고 내역: 최신순 정렬 후 상위 10개 노출 + 10개 초과분 보관 확인 ---
+  const sortedFilteredTransactions = useMemo(() => {
     const base =
       typeFilter === "ALL"
         ? transactions
@@ -417,6 +435,44 @@ export default function InventoryManagementHub({
       return 0;
     });
   }, [transactions, typeFilter]);
+
+  const visibleTransactions = useMemo(
+    () => sortedFilteredTransactions.slice(0, VISIBLE_ROW_LIMIT),
+    [sortedFilteredTransactions]
+  );
+
+  const overflowTransactions = useMemo(
+    () => sortedFilteredTransactions.slice(VISIBLE_ROW_LIMIT),
+    [sortedFilteredTransactions]
+  );
+
+  // --- 발주 요청 현황: 최신순 정렬 후 상위 10개 노출 + 10개 초과분 보관 확인 ---
+  const sortedPurchaseOrders = useMemo(() => {
+    return [...purchaseOrders].sort((a, b) => {
+      if (a.order_id != null && b.order_id != null) {
+        return Number(b.order_id) - Number(a.order_id);
+      }
+      return 0;
+    });
+  }, [purchaseOrders]);
+
+  const visiblePurchaseOrders = useMemo(
+    () => sortedPurchaseOrders.slice(0, VISIBLE_ROW_LIMIT),
+    [sortedPurchaseOrders]
+  );
+
+  const overflowPurchaseOrders = useMemo(
+    () => sortedPurchaseOrders.slice(VISIBLE_ROW_LIMIT),
+    [sortedPurchaseOrders]
+  );
+
+  useEffect(() => {
+    if (overflowTransactions.length === 0) setShowOverflowTx(false);
+  }, [overflowTransactions.length]);
+
+  useEffect(() => {
+    if (overflowPurchaseOrders.length === 0) setShowOverflowPo(false);
+  }, [overflowPurchaseOrders.length]);
 
   const handleQuantityChange = (e) => {
     const raw = e.target.value;
@@ -805,12 +861,12 @@ export default function InventoryManagementHub({
                     className="inv-tx-select"
                     value={selectedItem?.item_id || ""}
                     onChange={(e) => setItemId(e.target.value)}
-                    disabled={loading || top10CategoryItems.length === 0}
+                    disabled={loading || itemSelectOptions.length === 0}
                   >
-                    {top10CategoryItems.length === 0 ? (
+                    {itemSelectOptions.length === 0 ? (
                       <option value="">품목 없음</option>
                     ) : (
-                      top10CategoryItems.map((item) => (
+                      itemSelectOptions.map((item) => (
                         <option key={item.item_id} value={item.item_id}>
                           {item.item_id} ({item.stock_level}개)
                         </option>
@@ -1108,14 +1164,17 @@ export default function InventoryManagementHub({
         className="inv-tx-bottom-row"
         style={{
           display: "grid",
-          gridTemplateColumns: "repeat(auto-fit, minmax(380px, 1fr))",
+          gridTemplateColumns: "repeat(2, minmax(0, 1fr))",
           gap: "20px",
-          alignItems: "start",
+          alignItems: "stretch",
           marginTop: "20px",
         }}
       >
-        {/* 좌측: 최근 입출고 내역 */}
-        <section className="inv-tx-card">
+        {/* 좌측: 최근 입출고 내역 (최신 10건 노출 + 밀려난 내역 확인) */}
+        <section
+          className="inv-tx-card"
+          style={{ width: "100%", height: "100%", display: "flex", flexDirection: "column" }}
+        >
           <div
             style={{
               display: "flex",
@@ -1126,10 +1185,15 @@ export default function InventoryManagementHub({
               marginBottom: "12px",
             }}
           >
-            <h2 className="inv-tx-title" style={{ margin: 0 }}>
-              최근 입출고 내역
-            </h2>
-            <div style={{ display: "flex", gap: "6px" }}>
+            <div style={{ display: "flex", alignItems: "center", gap: "8px", flexWrap: "wrap" }}>
+              <h2 className="inv-tx-title" style={{ margin: 0 }}>
+                최근 입출고 내역
+              </h2>
+              <span style={{ fontSize: "0.75rem", color: "#94a3b8" }}>
+                최신 {visibleTransactions.length} / 전체 {sortedFilteredTransactions.length}건
+              </span>
+            </div>
+            <div style={{ display: "flex", gap: "6px", flexWrap: "wrap", alignItems: "center" }}>
               {TYPE_FILTER_OPTIONS.map((opt) => (
                 <button
                   key={opt.value}
@@ -1148,10 +1212,31 @@ export default function InventoryManagementHub({
                   {opt.label}
                 </button>
               ))}
+              {overflowTransactions.length > 0 && (
+                <button
+                  type="button"
+                  onClick={() => setShowOverflowTx((prev) => !prev)}
+                  style={{
+                    display: "inline-flex",
+                    alignItems: "center",
+                    gap: "4px",
+                    padding: "4px 10px",
+                    borderRadius: "9999px",
+                    border: "1px solid rgba(96, 165, 250, 0.45)",
+                    background: showOverflowTx ? "rgba(59, 130, 246, 0.22)" : "rgba(59, 130, 246, 0.1)",
+                    color: "#93c5fd",
+                    fontSize: "0.75rem",
+                    cursor: "pointer",
+                  }}
+                >
+                  <History size={12} />
+                  {showOverflowTx ? "밀려난 내역 숨기기" : `밀려난 내역 보기 (${overflowTransactions.length}건)`}
+                </button>
+              )}
             </div>
           </div>
 
-          <div className="inv-tx-table-wrap">
+          <div className="inv-tx-table-wrap" style={{ overflowX: "auto" }}>
             <table className="inv-tx-table">
               <thead>
                 <tr>
@@ -1164,7 +1249,7 @@ export default function InventoryManagementHub({
                 </tr>
               </thead>
               <tbody>
-                {filteredTransactions.length === 0 ? (
+                {visibleTransactions.length === 0 ? (
                   <tr>
                     <td
                       colSpan={6}
@@ -1175,7 +1260,7 @@ export default function InventoryManagementHub({
                     </td>
                   </tr>
                 ) : (
-                  filteredTransactions.map((row, index) => (
+                  visibleTransactions.map((row, index) => (
                     <tr key={row.transaction_id ?? index}>
                       <td className="inv-tx-td">{row.transaction_id ?? index + 1}</td>
                       <td className="inv-tx-td">
@@ -1197,25 +1282,91 @@ export default function InventoryManagementHub({
               </tbody>
             </table>
           </div>
+
+          {showOverflowTx && overflowTransactions.length > 0 && (
+            <div
+              style={{
+                marginTop: "12px",
+                padding: "10px",
+                borderRadius: "8px",
+                border: "1px solid rgba(148, 163, 184, 0.25)",
+                background: "rgba(15, 23, 42, 0.45)",
+              }}
+            >
+              <div className="inv-tx-table-wrap" style={{ maxHeight: "220px", overflowY: "auto", overflowX: "auto" }}>
+                <table className="inv-tx-table">
+                  <thead>
+                    <tr>
+                      <th className="inv-tx-th">ID</th>
+                      <th className="inv-tx-th">품목</th>
+                      <th className="inv-tx-th">유형</th>
+                      <th className="inv-tx-th">수량</th>
+                      <th className="inv-tx-th">사유 (MEMO)</th>
+                      <th className="inv-tx-th">담당자</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {overflowTransactions.map((row, idx) => (
+                      <tr key={`ov-tx-${row.transaction_id ?? idx}`}>
+                        <td className="inv-tx-td">{row.transaction_id ?? idx + 11}</td>
+                        <td className="inv-tx-td">{formatItemWithCategory(row)}</td>
+                        <td className="inv-tx-td">{getTypeBadgeLabel(row.transaction_type)}</td>
+                        <td className="inv-tx-td">{row.quantity}</td>
+                        <td className="inv-tx-td">{row.memo}</td>
+                        <td className="inv-tx-td">{row.user_name || "-"}</td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
+            </div>
+          )}
         </section>
 
-        {/* 우측: 발주 요청 현황 (purchase_orders) */}
-        <section className="inv-tx-card">
+        {/* 우측: 발주 요청 현황 (최신 10건 노출 + 밀려난 내역 확인) */}
+        <section
+          className="inv-tx-card"
+          style={{ width: "100%", height: "100%", display: "flex", flexDirection: "column" }}
+        >
           <div
             style={{
               display: "flex",
               alignItems: "center",
               justifyContent: "space-between",
               gap: "8px",
+              flexWrap: "wrap",
               marginBottom: "12px",
             }}
           >
-            <h2 className="inv-tx-title" style={{ margin: 0 }}>
-              발주 요청 현황 (purchase_orders)
-            </h2>
-            <span style={{ fontSize: "0.78rem", color: "#94a3b8" }}>
-              총 {purchaseOrders.length}건
-            </span>
+            <div style={{ display: "flex", alignItems: "center", gap: "8px", flexWrap: "wrap" }}>
+              <h2 className="inv-tx-title" style={{ margin: 0 }}>
+                발주 요청 현황 (purchase_orders)
+              </h2>
+              <span style={{ fontSize: "0.75rem", color: "#94a3b8" }}>
+                최신 {visiblePurchaseOrders.length} / 전체 {sortedPurchaseOrders.length}건
+              </span>
+            </div>
+            {overflowPurchaseOrders.length > 0 && (
+              <button
+                type="button"
+                onClick={() => setShowOverflowPo((prev) => !prev)}
+                style={{
+                  display: "inline-flex",
+                  alignItems: "center",
+                  gap: "4px",
+                  padding: "4px 10px",
+                  borderRadius: "9999px",
+                  border: "1px solid rgba(96, 165, 250, 0.45)",
+                  background: showOverflowPo ? "rgba(59, 130, 246, 0.22)" : "rgba(59, 130, 246, 0.1)",
+                  color: "#93c5fd",
+                  fontSize: "0.75rem",
+                  cursor: "pointer",
+                }}
+              >
+                <History size={12} />
+                {showOverflowPo ? "밀려난 내역 숨기기" : `밀려난 내역 보기 (${overflowPurchaseOrders.length}건)`}
+              </button>
+            )}
           </div>
 
           {poStatusFeedback && (
@@ -1231,7 +1382,7 @@ export default function InventoryManagementHub({
             </div>
           )}
 
-          <div className="inv-tx-table-wrap">
+          <div className="inv-tx-table-wrap" style={{ overflowX: "auto" }}>
             <table className="inv-tx-table">
               <thead>
                 <tr>
@@ -1244,7 +1395,7 @@ export default function InventoryManagementHub({
                 </tr>
               </thead>
               <tbody>
-                {purchaseOrders.length === 0 ? (
+                {visiblePurchaseOrders.length === 0 ? (
                   <tr>
                     <td
                       colSpan={6}
@@ -1255,7 +1406,7 @@ export default function InventoryManagementHub({
                     </td>
                   </tr>
                 ) : (
-                  purchaseOrders.map((po, idx) => {
+                  visiblePurchaseOrders.map((po, idx) => {
                     const st = getPoStatusStyle(po.status);
                     const currentStatusKey = String(po.status || "PENDING").toUpperCase();
                     const isUpdating = updatingPoId === po.order_id;
@@ -1278,6 +1429,7 @@ export default function InventoryManagementHub({
                               fontWeight: 600,
                               background: st.bg,
                               color: st.color,
+                              whiteSpace: "nowrap",
                             }}
                           >
                             {st.label}
@@ -1308,6 +1460,61 @@ export default function InventoryManagementHub({
               </tbody>
             </table>
           </div>
+
+          {showOverflowPo && overflowPurchaseOrders.length > 0 && (
+            <div
+              style={{
+                marginTop: "12px",
+                padding: "10px",
+                borderRadius: "8px",
+                border: "1px solid rgba(148, 163, 184, 0.25)",
+                background: "rgba(15, 23, 42, 0.45)",
+              }}
+            >
+              <div className="inv-tx-table-wrap" style={{ maxHeight: "220px", overflowY: "auto", overflowX: "auto" }}>
+                <table className="inv-tx-table">
+                  <thead>
+                    <tr>
+                      <th className="inv-tx-th">발주번호</th>
+                      <th className="inv-tx-th">품목</th>
+                      <th className="inv-tx-th">요청수량</th>
+                      <th className="inv-tx-th">상태</th>
+                      <th className="inv-tx-th">등록한 담당자</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {overflowPurchaseOrders.map((po, idx) => {
+                      const st = getPoStatusStyle(po.status);
+                      return (
+                        <tr key={`ov-po-${po.order_id ?? idx}`}>
+                          <td className="inv-tx-td">PO-{po.order_id ?? idx + 11}</td>
+                          <td className="inv-tx-td">{formatItemWithCategory(po)}</td>
+                          <td className="inv-tx-td">{po.requested_quantity}</td>
+                          <td className="inv-tx-td">
+                            <span
+                              style={{
+                                display: "inline-block",
+                                padding: "2px 8px",
+                                borderRadius: "9999px",
+                                fontSize: "0.72rem",
+                                fontWeight: 600,
+                                background: st.bg,
+                                color: st.color,
+                                whiteSpace: "nowrap",
+                              }}
+                            >
+                              {st.label}
+                            </span>
+                          </td>
+                          <td className="inv-tx-td">{po.user_name || "-"}</td>
+                        </tr>
+                      );
+                    })}
+                  </tbody>
+                </table>
+              </div>
+            </div>
+          )}
         </section>
       </div>
     </div>
