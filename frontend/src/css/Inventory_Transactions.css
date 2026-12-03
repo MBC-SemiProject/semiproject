@@ -118,6 +118,17 @@
 
 .inv-tx-form--compact {
   gap: 10px;
+  justify-content: space-between;
+}
+
+.inv-tx-card--form > :first-child {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+}
+
+.inv-tx-card--form .inv-tx-form {
+  flex: 1;
 }
 
 .inv-tx-form--tight {
