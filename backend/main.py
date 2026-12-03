@@ -10,6 +10,7 @@ from jin.jin_stock import router as jin_stock_router
 from routers.dashboard import router as dashboard_router
 from Inventory_Transactions.Inventory_Transactions import router as Inventory_Transactions_router
 from Sales.Sales import router as sales_router
+from Prediction.Prediction import router as prediction_router
 
 
 app = FastAPI()
@@ -32,6 +33,7 @@ app.include_router(jin_stock_router)
 app.include_router(dashboard_router)
 app.include_router(Inventory_Transactions_router)
 app.include_router(sales_router)
+app.include_router(prediction_router)
 
 if __name__ == "__main__":
     uvicorn.run(

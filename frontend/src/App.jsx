@@ -8,6 +8,7 @@ import JinStockList from './jin/JinStockList';
 import Dashboard from './routher/Dashboard';
 import Inventory_Transactions from './Inventory_Transactions/Inventory_Transactions';
 import Sales from './Sales/Sales';
+import Prediction from './Prediction/Prediction';
 import './App.css';
 
 const USER_STORAGE_KEY = 'currentUser';
@@ -98,6 +99,7 @@ function App() {
             <div className="space-y-6">
               <JinStockList />
               <Dashboard />
+              <Prediction />
             </div>}
           {activeTab === 'forecasting' && (
             <div className="space-y-6">
