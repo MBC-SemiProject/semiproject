@@ -3,7 +3,6 @@ import "../App.css";
 import "../css/JinStockList.css";
 import InventoryBarChart from "./InventoryBarChart";
 
-// 백엔드(jin_stock.py) 주소. 배포 환경이 다르면 이 값만 바꾸면 됩니다.
 const API_BASE = "http://localhost:8000";
 
 const SORT_OPTIONS = [
