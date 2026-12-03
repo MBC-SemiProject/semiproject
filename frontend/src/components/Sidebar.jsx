@@ -10,7 +10,7 @@ export default function Sidebar({ currentUser, onLogout, activeTab, setActiveTab
             <Boxes size={20} />
           </div>
           <div>
-            <div style={{ fontWeight: 700, fontSize: '1.1rem' }}>SemiProject</div>
+            <div style={{ fontWeight: 700, fontSize: '1.1rem' }}>LogisticsFlow</div>
           </div>
         </div>
 
