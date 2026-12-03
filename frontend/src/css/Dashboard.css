@@ -1,3 +1,4 @@
+/* ===== 기본 레이아웃 ===== */
 .jin-dashboard {
   flex-grow: 1;
   box-sizing: border-box;
@@ -10,54 +11,181 @@
 }
 
 .jin-dashboard h1 {
+  margin: 8px 0;
   font-size: 32px;
   font-weight: 800;
-  margin: 8px 0;
   color: #f1f5f9;
 }
 
 .jin-dashboard h2 {
-  margin: 0 0 18px;
+  margin: 0;
+  font-size: 21px;
+  font-weight: 800;
   color: #f1f5f9;
 }
 
 .jin-dashboard h3 {
+  margin: 0 0 16px;
   font-size: 17px;
-  margin-bottom: 16px;
   color: #f1f5f9;
 }
 
+/* ===== 긴급도 색상 토큰 (뱃지/막대/카드 공통) ===== */
+.jin-dashboard .tier-urgent { --tier-bar: #dc2626; --tier-bg: #fee2e2; --tier-fg: #b91c1c; }
+.jin-dashboard .tier-high   { --tier-bar: #ea580c; --tier-bg: #ffedd5; --tier-fg: #c2410c; }
+.jin-dashboard .tier-watch  { --tier-bar: #ca8a04; --tier-bg: #fef9c3; --tier-fg: #a16207; }
+.jin-dashboard .tier-normal { --tier-bar: #16a34a; --tier-bg: #dcfce7; --tier-fg: #15803d; }
+
+/* ===== 공통 섹션 / 박스 ===== */
 .jin-dashboard .jin-section {
+  margin-bottom: 25px;
+  padding: 24px;
   background: #161616;
   border: 1px solid #333;
   border-radius: 15px;
-  padding: 24px;
+}
+
+.jin-dashboard .jin-section-title {
+  margin: 0 0 18px;
+}
+
+.jin-dashboard .jin-box {
+  margin-bottom: 18px;
+  padding: 14px;
+  font-size: 14px;
+  color: #bfdbfe;
+  background: #171f30;
+  border: 1px solid #293c5e;
+  border-radius: 9px;
+}
+
+.jin-dashboard .jin-box-error {
+  color: #fca5a5;
+  background: #2b1515;
+  border-color: #6b2626;
+  white-space: pre-wrap;
+}
+
+.jin-dashboard .jin-box-note {
+  margin-top: 6px;
+}
+
+/* ===== 요약 카드 ===== */
+.jin-dashboard .jin-cards {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+  gap: 16px;
   margin-bottom: 25px;
 }
 
+.jin-dashboard .jin-card {
+  padding: 22px;
+  background: #161616;
+  border: 1px solid #333;
+  border-radius: 15px;
+}
+
+.jin-dashboard .jin-card-label {
+  margin-bottom: 12px;
+  font-size: 14px;
+  color: #aaa;
+}
+
+.jin-dashboard .jin-card-value {
+  font-size: 30px;
+  font-weight: 800;
+  color: var(--tier-bar, #f3f4f6);
+}
+
+.jin-dashboard .jin-card-desc {
+  margin-top: 8px;
+  font-size: 13px;
+  color: #a0a0a0;
+}
+
+/* ===== 긴급도 막대 그래프 ===== */
+.jin-dashboard .jin-chart-head {
+  display: flex;
+  justify-content: space-between;
+  margin-bottom: 18px;
+}
+
+.jin-dashboard .jin-chart-title {
+  font-size: 19px;
+}
+
+.jin-dashboard .jin-chart-sum {
+  font-size: 13px;
+  color: #a0a0a0;
+}
+
+.jin-dashboard .jin-chart-list {
+  display: grid;
+  gap: 14px;
+}
+
+.jin-dashboard .jin-chart-row-head {
+  display: flex;
+  justify-content: space-between;
+  margin-bottom: 6px;
+  font-size: 14px;
+}
+
+.jin-dashboard .jin-chart-label {
+  font-weight: 700;
+  color: var(--tier-bar);
+}
+
+.jin-dashboard .jin-chart-track {
+  height: 14px;
+  overflow: hidden;
+  background: #252525;
+  border-radius: 999px;
+}
+
+.jin-dashboard .jin-chart-fill {
+  height: 100%;
+  background: var(--tier-bar);
+  border-radius: 999px;
+}
+
+/* ===== 검색 폼 ===== */
+.jin-dashboard .jin-form {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin-bottom: 20px;
+}
+
 .jin-dashboard .jin-control {
+  min-width: 150px;
   padding: 12px 14px;
+  font-size: 14px;
+  color: #f3f4f6;
+  background: #161616;
   border: 1px solid #444;
   border-radius: 9px;
-  font-size: 15px;
-  background: #161616;
-  color: #f3f4f6;
+}
+
+.jin-dashboard .jin-control-grow {
+  flex: 1;
+  min-width: 180px;
 }
 
 .jin-dashboard .jin-btn {
   padding: 12px 22px;
+  font-weight: 700;
+  color: #ddd;
+  background: #161616;
   border: 1px solid #444;
   border-radius: 9px;
-  background: #161616;
-  color: #ddd;
-  font-weight: 700;
   cursor: pointer;
 }
 
 .jin-dashboard .jin-btn-primary {
-  border: 0;
-  background: #2563eb;
   color: #fff;
+  background: #2563eb;
+  border: 0;
 }
 
 .jin-dashboard .jin-btn-primary:hover:not(:disabled) {
@@ -69,30 +197,44 @@
   cursor: not-allowed;
 }
 
-.jin-dashboard .jin-box {
-  background: #171f30;
-  border: 1px solid #293c5e;
-  color: #bfdbfe;
-  border-radius: 9px;
-  padding: 14px;
-  margin-bottom: 18px;
-  font-size: 15px;
+.jin-dashboard :is(select, input, button):focus-visible {
+  outline: 2px solid #60a5fa;
+  outline-offset: 2px;
 }
 
-.jin-dashboard .jin-box-error {
-  background: #2b1515;
-  border-color: #6b2626;
-  color: #fca5a5;
-  white-space: pre-wrap;
+/* ===== 안내 / 빈 상태 ===== */
+.jin-dashboard .jin-empty {
+  padding: 30px;
+  text-align: center;
+  color: #a0a0a0;
 }
 
-/* 대시보드 테이블 레이아웃 및 셀 가운데 정렬 */
+.jin-dashboard .jin-empty small {
+  font-size: 13px;
+}
+
+.jin-dashboard .jin-intro {
+  padding: 35px 20px;
+  text-align: center;
+  color: #aaa;
+  background: #111;
+  border: 1px solid #333;
+  border-radius: 10px;
+}
+
+.jin-dashboard .jin-intro-title {
+  margin-bottom: 10px;
+  font-size: 18px;
+}
+
+.jin-dashboard .jin-intro-desc {
+  font-size: 14px;
+}
+
+/* ===== 테이블 (전체 가운데 정렬) ===== */
 .jin-dashboard .jin-table-wrap {
   width: 100%;
   overflow-x: auto;
-  background: #111d35;
-  border: 1px solid #22314f;
-  border-radius: 10px;
 }
 
 .jin-dashboard table {
@@ -100,36 +242,36 @@
   min-width: 1060px;
   border-collapse: collapse;
   white-space: nowrap;
-  font-size: 15px;
+  font-size: 14px;
 }
 
 .jin-dashboard th,
 .jin-dashboard td {
   padding: 13px 12px;
-  text-align: center !important; /* 모든 표 내용(헤더 및 데이터) 가운데 정렬 강제 적용 */
+  text-align: center;
   border-bottom: 1px solid #333;
 }
 
 .jin-dashboard th {
-  background: #252525;
   color: #b0b0b0;
-  font-size: 15px;
-  font-weight: 600;
+  background: #252525;
 }
 
 .jin-dashboard td {
   color: #e5e7eb;
 }
 
-.jin-dashboard tbody tr:last-child > td {
-  border-bottom: none;
-}
-
 .jin-dashboard tbody tr:hover > td {
   background: #16233f;
 }
 
-.jin-dashboard :is(select, input, button):focus-visible {
-  outline: 2px solid #60a5fa;
-  outline-offset: 2px;
+/* 긴급도 뱃지 */
+.jin-dashboard .jin-badge {
+  display: inline-block;
+  padding: 5px 10px;
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--tier-fg);
+  background: var(--tier-bg);
+  border-radius: 20px;
 }

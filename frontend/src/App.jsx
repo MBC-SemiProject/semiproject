@@ -78,7 +78,7 @@ function App() {
       />
       <div className="main-content">
         <header className="top-header">
-          <h2 style={{ fontSize: '1.1rem', fontWeight: 700, textTransform: 'capitalize' }}>{activeTab} 모듈 뷰</h2>
+          <h2 style={{ fontSize: '1.1rem', fontWeight: 700, textTransform: 'capitalize' }}> SemiProject</h2>
           <span
             style={{
               fontSize: '0.75rem',

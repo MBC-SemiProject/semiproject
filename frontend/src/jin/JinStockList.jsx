@@ -75,9 +75,7 @@ function JinStockList() {
 
   return (
     <div className="jin-stock">
-      <h2>창고 재고 현황 목록 (Items Master)</h2>
-      <p className="jin-desc">재주문점 이하 품목은 '재고 부족'으로 표시되며 즉시 발주 시뮬레이션이 가능합니다.</p>
-      <p className="jin-desc">선택한 조건과 정렬 기준의 상위 10개 품목만 표시합니다.</p>
+      <h2>창고 재고 현황 목록</h2>
 
       <div className="jin-controls">
         <label>

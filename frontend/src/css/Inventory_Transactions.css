@@ -1,7 +1,4 @@
-/* =========================================
-1. 입출고 및 재고 관리 컴포넌트 스타일 (.inv-tx)
-   ========================================= */
-
+/* ===================== 레이아웃 ===================== */
 .inv-tx-layout {
   display: flex;
   flex-direction: column;
@@ -10,24 +7,30 @@
   text-align: left;
 }
 
-/* 3개의 카드를 가로 한 줄(3열)로 배치 */
+/* 상단 3개 카드: stretch → 세 카드 높이를 같게 맞춤 */
 .inv-tx-top-row {
   display: grid;
   grid-template-columns: repeat(3, 1fr);
   gap: 20px;
-  align-items: flex-start;
+  align-items: stretch;
 }
 
 @media (max-width: 1400px) {
   .inv-tx-top-row {
-    grid-template-columns: 1fr; /* 화면이 좁아지면 세로 정렬 */
+    grid-template-columns: 1fr;
   }
 }
 
 .inv-tx-bottom-row {
   width: 100%;
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(380px, 1fr));
+  gap: 20px;
+  align-items: start;
+  margin-top: 20px;
 }
 
+/* ===================== 카드 / 헤더 ===================== */
 .inv-tx-card {
   background-color: #09111e;
   border: 1px solid #17253b;
@@ -38,10 +41,28 @@
   gap: 16px;
 }
 
+/* 폼 카드: 본문은 위, 버튼은 카드 맨 아래 */
+.inv-tx-card--form {
+  height: 100%;
+  justify-content: space-between;
+}
+
+/* 검색 카드: 위에서부터 차례로 쌓고, 목록이 남은 높이를 채움 (가운데 공백 방지) */
+.inv-tx-card--search {
+  height: 100%;
+  justify-content: flex-start;
+  gap: 0;
+}
+
 .inv-tx-header {
   display: flex;
   align-items: center;
   gap: 12px;
+  margin-bottom: 12px;
+}
+
+.inv-tx-header-main {
+  flex: 1;
 }
 
 .inv-tx-icon-box {
@@ -70,10 +91,48 @@
   color: #94a3b8;
 }
 
+.inv-tx-card-footer {
+  margin-top: 12px;
+}
+
+.inv-tx-section-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  flex-wrap: wrap;
+  margin-bottom: 12px;
+}
+
+.inv-tx-count {
+  font-size: 0.78rem;
+  color: #94a3b8;
+}
+
+/* ===================== 폼 ===================== */
 .inv-tx-form {
   display: flex;
   flex-direction: column;
   gap: 14px;
+}
+
+.inv-tx-form--compact {
+  gap: 10px;
+  justify-content: space-between;
+}
+
+.inv-tx-card--form > :first-child {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+}
+
+.inv-tx-card--form .inv-tx-form {
+  flex: 1;
+}
+
+.inv-tx-form--tight {
+  gap: 8px;
 }
 
 .inv-tx-row-2 {
@@ -112,6 +171,13 @@
   border-color: #10b981;
 }
 
+/* 표 안에 들어가는 작은 select */
+.inv-tx-select--compact {
+  padding: 4px 8px;
+  font-size: 0.75rem;
+  min-width: 125px;
+}
+
 .inv-tx-submit-btn {
   margin-top: 4px;
   width: 100%;
@@ -133,10 +199,24 @@
   background-color: #047857;
 }
 
+.inv-tx-submit-btn:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
 .inv-tx-feedback {
   font-size: 12px;
   padding: 9px 12px;
   border-radius: 8px;
+}
+
+.inv-tx-feedback--compact {
+  font-size: 0.78rem;
+  padding: 6px 8px;
+}
+
+.inv-tx-feedback--spaced {
+  margin-bottom: 10px;
 }
 
 .inv-tx-feedback--success {
@@ -151,10 +231,174 @@
   border: 1px solid rgba(248, 113, 113, 0.35);
 }
 
-/* =========================================
-   테이블 (열 너비 고정 + 헤더/본문 정렬 통일)
-   ========================================= */
+.inv-tx-refresh-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 4px 8px;
+  border-radius: 6px;
+  border: 1px solid #334155;
+  background: transparent;
+  color: inherit;
+  cursor: pointer;
+  font-size: 0.75rem;
+}
 
+/* 담당자 / 현재고 안내 줄 */
+.inv-tx-info-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  font-size: 0.78rem;
+  color: #cbd5e1;
+  padding: 6px 10px;
+  border-radius: 6px;
+  background: rgba(15, 23, 42, 0.45);
+  border: 1px solid rgba(148, 163, 184, 0.2);
+}
+
+.inv-tx-user-missing {
+  color: #f87171;
+}
+
+/* 재고 상태 뱃지 */
+.inv-tx-stock-badge {
+  padding: 2px 6px;
+  border-radius: 9999px;
+  font-size: 0.68rem;
+  font-weight: 600;
+  border: 1px solid;
+}
+
+.inv-tx-stock-badge--soldout {
+  background: rgba(248, 113, 113, 0.16);
+  color: #f87171;
+  border-color: rgba(248, 113, 113, 0.45);
+}
+
+.inv-tx-stock-badge--low {
+  background: rgba(251, 191, 36, 0.16);
+  color: #fbbf24;
+  border-color: rgba(251, 191, 36, 0.45);
+}
+
+.inv-tx-stock-badge--ok {
+  background: rgba(52, 211, 153, 0.16);
+  color: #34d399;
+  border-color: rgba(52, 211, 153, 0.45);
+}
+
+/* ===================== 품목 검색 카드 ===================== */
+.inv-tx-search-wrap {
+  position: relative;
+  margin-bottom: 10px;
+}
+
+.inv-tx-search-wrap .inv-tx-input {
+  padding-right: 32px;
+}
+
+.inv-tx-search-clear {
+  position: absolute;
+  right: 8px;
+  top: 50%;
+  transform: translateY(-50%);
+  display: inline-flex;
+  padding: 2px;
+  background: none;
+  border: none;
+  color: #94a3b8;
+  cursor: pointer;
+}
+
+.inv-tx-search-count {
+  margin-bottom: 10px;
+  text-align: right;
+  font-size: 0.78rem;
+  color: #94a3b8;
+}
+
+/* 남은 높이를 전부 차지하는 스크롤 영역.
+   안쪽 목록을 absolute로 두어 목록 길이가 카드 높이를 키우지 않게 함 */
+.inv-tx-search-list-wrap {
+  position: relative;
+  flex: 1;
+  min-height: 270px;
+}
+
+.inv-tx-search-list {
+  position: absolute;
+  inset: 0;
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding-right: 2px;
+}
+
+.inv-tx-search-empty {
+  padding: 16px 4px;
+  font-size: 0.85rem;
+  color: #94a3b8;
+}
+
+.inv-tx-search-item {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  width: 100%;
+  padding: 8px 10px;
+  text-align: left;
+  font-size: 0.82rem;
+  color: inherit;
+  background: rgba(15, 23, 42, 0.4);
+  border: 1px solid rgba(148, 163, 184, 0.2);
+  border-radius: 8px;
+  cursor: pointer;
+  flex-shrink: 0;
+}
+
+.inv-tx-search-item--selected {
+  background: rgba(52, 211, 153, 0.12);
+  border-color: #34d399;
+}
+
+.inv-tx-search-item-cat {
+  color: #94a3b8;
+}
+
+.inv-tx-search-item-stock {
+  font-weight: 600;
+  color: #e2e8f0;
+  white-space: nowrap;
+}
+
+.inv-tx-search-item-stock--soldout {
+  color: #f87171;
+}
+
+/* ===================== 유형 필터 ===================== */
+.inv-tx-filter-group {
+  display: flex;
+  gap: 6px;
+}
+
+.inv-tx-filter-btn {
+  padding: 4px 10px;
+  border-radius: 9999px;
+  border: 1px solid #334155;
+  background: transparent;
+  color: inherit;
+  font-size: 0.78rem;
+  cursor: pointer;
+}
+
+.inv-tx-filter-btn--active {
+  background: #334155;
+}
+
+/* ===================== 테이블 ===================== */
 .inv-tx-table-wrap {
   overflow-x: auto;
   border: 1px solid #17253b;
@@ -164,50 +408,40 @@
 .inv-tx-table {
   width: 100%;
   border-collapse: collapse;
-  font-size: 13px;
-  table-layout: fixed; /* 열 너비를 고정 */
+  font-size: 15px;
 }
-
-/* 열 너비 (th, td 같은 순서로 적용) */
-.inv-tx-table th:nth-child(1),
-.inv-tx-table td:nth-child(1) { width: 8%; }   /* ID */
-.inv-tx-table th:nth-child(2),
-.inv-tx-table td:nth-child(2) { width: 28%; }  /* 품목 */
-.inv-tx-table th:nth-child(3),
-.inv-tx-table td:nth-child(3) { width: 18%; }  /* 유형 */
-.inv-tx-table th:nth-child(4),
-.inv-tx-table td:nth-child(4) { width: 10%; }  /* 수량 */
-.inv-tx-table th:nth-child(5),
-.inv-tx-table td:nth-child(5) { width: 22%; }  /* 사유 */
-.inv-tx-table th:nth-child(6),
-.inv-tx-table td:nth-child(6) { width: 14%; }  /* 담당자 */
-
-/* 특정 열만 가운데 정렬하고 싶을 때 (헤더/본문 같이 지정) */
-/*
-.inv-tx-table th:nth-child(4),
-.inv-tx-table td:nth-child(4) { text-align: center; }
-*/
 
 .inv-tx-th {
   background-color: #0f192b;
   color: #94a3b8;
   font-weight: 700;
   padding: 10px 12px;
-  text-align: left;
+  text-align: center;
   border-bottom: 1px solid #1e2f4a;
   white-space: nowrap;
 }
 
 .inv-tx-td {
   padding: 10px 12px;
-  text-align: left; /* 헤더와 동일하게 */
+  text-align: center;
   border-bottom: 1px solid rgba(30, 47, 74, 0.55);
   color: #e2e8f0;
   white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
 }
 
+/* 품목(ID + 카테고리), 사유처럼 긴 칸은 줄바꿈 허용
+   → "ITM12818 (Apparel)"이 "ITM12818" / "(Apparel)" 두 줄로 표시됨 */
+.inv-tx-td--wrap {
+  white-space: normal;
+  word-break: break-word;
+}
+
+.inv-tx-td--empty {
+  padding: 24px 12px;
+  color: #94a3b8;
+}
+
+/* 입출고 유형 뱃지 */
 .inv-tx-type-badge {
   display: inline-block;
   border-radius: 6px;
@@ -232,4 +466,33 @@
   background-color: rgba(59, 130, 246, 0.16);
   color: #60a5fa;
   border: 1px solid rgba(96, 165, 250, 0.35);
+}
+
+/* 발주 상태 뱃지 */
+.inv-tx-po-badge {
+  display: inline-block;
+  padding: 2px 8px;
+  border-radius: 9999px;
+  font-size: 0.72rem;
+  font-weight: 600;
+}
+
+.inv-tx-po-badge--pending {
+  background: rgba(251, 191, 36, 0.16);
+  color: #fbbf24;
+}
+
+.inv-tx-po-badge--approved {
+  background: rgba(59, 130, 246, 0.16);
+  color: #60a5fa;
+}
+
+.inv-tx-po-badge--completed {
+  background: rgba(52, 211, 153, 0.16);
+  color: #34d399;
+}
+
+.inv-tx-po-badge--unknown {
+  background: rgba(148, 163, 184, 0.16);
+  color: #cbd5e1;
 }
