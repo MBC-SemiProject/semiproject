@@ -210,7 +210,6 @@ function JinStockList() {
                 <th className="jin-num">재주문점</th>
                 <th className="jin-num">AI 7일 예측수요</th>
                 <th>재고 상태</th>
-                <th>액션</th>
               </tr>
             </thead>
             <tbody>
@@ -233,12 +232,6 @@ function JinStockList() {
                     <span className={`jin-badge ${isLowStock(item) ? "jin-badge-low" : "jin-badge-ok"}`}>
                       {isLowStock(item) ? "재고 부족" : "정상"}
                     </span>
-                  </td>
-                  <td>
-                    {/* TODO: 추후 발주 시뮬레이션 페이지 이동 연결 */}
-                    <button type="button" className="jin-btn">
-                      발주 시뮬레이션
-                    </button>
                   </td>
                 </tr>
               ))}

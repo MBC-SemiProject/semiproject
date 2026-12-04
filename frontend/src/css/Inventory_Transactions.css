@@ -171,11 +171,13 @@
   border-color: #10b981;
 }
 
-/* 표 안에 들어가는 작은 select */
-.inv-tx-select--compact {
+.inv-tx-table .inv-tx-select--compact {
+  width: fit-content;
+  min-width: 0;
+  max-width: 100%;
   padding: 4px 8px;
   font-size: 0.75rem;
-  min-width: 125px;
+  field-sizing: content;
 }
 
 .inv-tx-submit-btn {
@@ -291,7 +293,7 @@
 /* ===================== 품목 검색 카드 ===================== */
 .inv-tx-search-wrap {
   position: relative;
-  margin-bottom: 10px;
+  margin-bottom: 6px; /* 여백 축소 */
 }
 
 .inv-tx-search-wrap .inv-tx-input {
@@ -312,18 +314,16 @@
 }
 
 .inv-tx-search-count {
-  margin-bottom: 10px;
+  margin-bottom: 4px;
   text-align: right;
   font-size: 0.78rem;
   color: #94a3b8;
 }
 
-/* 남은 높이를 전부 차지하는 스크롤 영역.
-   안쪽 목록을 absolute로 두어 목록 길이가 카드 높이를 키우지 않게 함 */
 .inv-tx-search-list-wrap {
   position: relative;
   flex: 1;
-  min-height: 270px;
+  min-height: 310px;
 }
 
 .inv-tx-search-list {
@@ -429,8 +429,6 @@
   white-space: nowrap;
 }
 
-/* 품목(ID + 카테고리), 사유처럼 긴 칸은 줄바꿈 허용
-   → "ITM12818 (Apparel)"이 "ITM12818" / "(Apparel)" 두 줄로 표시됨 */
 .inv-tx-td--wrap {
   white-space: normal;
   word-break: break-word;

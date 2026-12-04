@@ -633,7 +633,7 @@ export default function InventoryManagementHub({
         }}
       >
         {/* 1. 품목 검색 카드 */}
-        <section className="inv-tx-card" style={{ height: "100%", justifyContent: "space-between" }}>
+        <section className="inv-tx-card">
           <div>
             <div className="inv-tx-header" style={{ marginBottom: "12px" }}>
               <div className="inv-tx-icon-box">
@@ -701,7 +701,7 @@ export default function InventoryManagementHub({
 
           <div
             style={{
-              maxHeight: "270px",
+              maxHeight: "310px",
               overflowY: "auto",
               display: "flex",
               flexDirection: "column",
@@ -1437,13 +1437,12 @@ export default function InventoryManagementHub({
                         </td>
                         <td className="inv-tx-td">
                           <select
-                            className="inv-tx-select"
+                            className="inv-tx-select inv-tx-select--compact"
                             value={currentStatusKey}
                             disabled={!po.order_id || isUpdating}
                             onChange={(e) =>
                               handlePurchaseOrderStatusChange(po.order_id, e.target.value)
                             }
-                            style={{ padding: "4px 8px", fontSize: "0.75rem", minWidth: "125px" }}
                           >
                             {PO_STATUS_OPTIONS.map((opt) => (
                               <option key={opt.value} value={opt.value}>
