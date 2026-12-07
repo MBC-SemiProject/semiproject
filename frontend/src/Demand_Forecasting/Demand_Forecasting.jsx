@@ -8,7 +8,7 @@ import {
 } from "lucide-react";
 import "../css/Demand_Forecasting.css";
 
-const API_BASE_URL = "http://127.0.0.1:8000";
+const API_BASE_URL = "";
 
 const DEFAULT_ADJ_PCT = 0;
 const DEFAULT_SAFETY_FACTOR = 1.5;

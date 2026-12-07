@@ -1,0 +1,14 @@
+fastapi
+uvicorn
+sqlalchemy
+mysql-connector-python
+pymysql
+python-multipart
+joblib
+pandas
+scikit-learn
+passlib
+bcrypt
+python-dotenv
+pydantic
+requests

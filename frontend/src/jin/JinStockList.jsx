@@ -3,7 +3,7 @@ import "../App.css";
 import "../css/JinStockList.css";
 import InventoryBarChart from "./InventoryBarChart";
 
-const API_BASE = "http://localhost:8000";
+const API_BASE = "";
 
 const SORT_OPTIONS = [
   { value: "zone_asc", label: "창고 구역 알파벳순 (기본)" },

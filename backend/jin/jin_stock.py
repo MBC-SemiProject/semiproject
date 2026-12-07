@@ -9,37 +9,13 @@ from typing import Literal
 
 from fastapi import APIRouter, Depends, FastAPI, HTTPException
 from pydantic import BaseModel, Field
-from sqlalchemy import DateTime, ForeignKey, String, create_engine, func, select
-from sqlalchemy.engine import URL
+from sqlalchemy import DateTime, ForeignKey, String, func, select
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Mapped, Session, mapped_column
 
 # 단독 실행(python jin/jin_stock.py) 시에도 상위 폴더의 db.py를 찾을 수 있게 함
 sys.path.append(str(Path(__file__).resolve().parent.parent))
-from db import Base  # noqa: E402
-
-# 내 로컬 MySQL 접속 정보. 환경이 다르면 여기만 바꾸면 된다.
-DB_USER = "root"
-DB_PASSWORD = "1234"
-DB_NAME = "sample_db"
-
-# db.py의 engine은 sample_db에 접속하므로 이 파일 전용 engine을 따로 만든다.
-# URL.create는 비밀번호에 @, # 같은 특수문자가 있어도 그대로 처리한다.
-engine = create_engine(
-    URL.create(
-        "mysql+mysqlconnector",
-        username=DB_USER,
-        password=DB_PASSWORD,
-        host="localhost",
-        port=3306,
-        database=DB_NAME,
-    )
-)
-
-def get_db():
-    with Session(engine) as session:
-        yield session
-
+from db import Base, DB_NAME, get_db  # noqa: E402
 
 SCHEMA = {"schema": DB_NAME}
 ITEM_FK = f"{DB_NAME}.items.item_id"

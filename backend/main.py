@@ -3,6 +3,7 @@ from pathlib import Path
 import uvicorn
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi import FastAPI, HTTPException
+from db import Base, engine
 from models.forecast.forecast import router as forecast_router
 from models.auth.auth import router as auth_router
 from Categori_Visual.Category_top_items import router as category_router
@@ -14,6 +15,10 @@ from Prediction.Prediction import router as prediction_router
 
 
 app = FastAPI()
+
+@app.on_event("startup")
+def on_startup():
+    Base.metadata.create_all(bind=engine)
 
 app.add_middleware(
     CORSMiddleware,

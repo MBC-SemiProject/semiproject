@@ -28,8 +28,8 @@ export default function Prediction() {
       try {
         setLoading(true);
         const [summaryRes, trendRes] = await Promise.all([
-          axios.get('http://localhost:8000/api/prediction/summary'),
-          axios.get('http://localhost:8000/api/prediction/forecast-trend'),
+          axios.get('/api/prediction/summary'),
+          axios.get('/api/prediction/forecast-trend'),
         ]);
 
         if (summaryRes.data) {

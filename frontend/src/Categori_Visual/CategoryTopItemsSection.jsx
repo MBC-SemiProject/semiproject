@@ -21,7 +21,7 @@ const METRIC_LABEL_MAP = {
   avg_forecast_7d: "7일 예측 수요 높은순",
 };
 
-const API_BASE_URL = "http://127.0.0.1:8000";
+const API_BASE_URL = "";
 
 export default function CategoryTopItemsSection() {
   const [selectedCategory, setSelectedCategory] = useState("Electronics");
