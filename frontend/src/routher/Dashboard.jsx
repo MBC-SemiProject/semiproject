@@ -2,7 +2,7 @@ import React, { useCallback, useEffect, useMemo, useRef, useState } from "react"
 import "../css/style.css";
 import "../css/Dashboard.css";
 
-const API_URL = "http://127.0.0.1:8000/api/dashboard";
+const API_URL = "/api/dashboard";
 const DEFAULT_CATEGORIES = ["Pharma", "Automotive", "Electronics", "Groceries", "Apparel"];
 
 const TIER_META = {

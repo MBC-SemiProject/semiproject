@@ -41,7 +41,7 @@ def get_connection():
 def load_inventory() -> pd.DataFrame:
     sql = """
     SELECT
-        i.item_id, i.category, i.zone, i.storage_location_id,
+        i.item_id, i.category, i.zone,
         inv.stock_level, inv.reorder_point, inv.lead_time_days,
         pred.daily_demand, pred.forecasted_demand_next_7d
     FROM items AS i

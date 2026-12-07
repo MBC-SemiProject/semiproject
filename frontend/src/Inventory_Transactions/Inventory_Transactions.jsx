@@ -2,7 +2,7 @@ import React, { useCallback, useEffect, useMemo, useState } from "react";
 import { ArrowLeftRight, CheckCircle2, History, PlusCircle, RefreshCw, Search, X } from "lucide-react";
 import "../css/Inventory_Transactions.css";
 
-const API_BASE_URL = "http://localhost:8000";
+const API_BASE_URL = "";
 const ALL_CATEGORIES = "ALL";
 const EMPTY_MEMO_MESSAGE = "처리 사유 / 비고 입력란을 작성하세요.";
 const VISIBLE_ROW_LIMIT = 10;
