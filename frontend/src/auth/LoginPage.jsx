@@ -2,8 +2,8 @@ import React, { useState } from 'react';
 import { User, Lock, ArrowRight, Boxes } from 'lucide-react';
 
 export default function LoginPage({ onLoginSuccess, switchToSignup, showToast }) {
-  const [employeeNumber, setEmployeeNumber] = useState('EMP-2026-001');
-  const [password, setPassword] = useState('password1234');
+  const [employeeNumber, setEmployeeNumber] = useState('');
+  const [password, setPassword] = useState('');
 
   const handleSubmit = async (e) => {
     e.preventDefault();

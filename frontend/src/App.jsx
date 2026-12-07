@@ -37,12 +37,12 @@ function App() {
 
   const handleLoginSuccess = (user) => {
     setCurrentUser(user);
-    localStorage.setItem("user", JSON.stringify(user));
+    localStorage.setItem(USER_STORAGE_KEY, JSON.stringify(user));
   };
 
   const handleLogout = () => {
     setCurrentUser(null);
-    localStorage.removeItem("user");
+    localStorage.removeItem(USER_STORAGE_KEY);
   };
 
   if (!currentUser) {
